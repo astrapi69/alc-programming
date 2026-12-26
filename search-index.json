@@ -1,12 +1,12 @@
 {
   "repo": "astrapi69/alc-programming",
-  "generated": "2026-10-10T07:13:32Z",
+  "generated": "2026-12-26T10:50:35Z",
   "schema_version": "1.0",
   "sets": [
     {
       "id": "python-basics-from-de",
       "name": "Python - Grundlagen",
-      "description": "Einführung in die Programmierung mit Python für Deutschsprachige (15 Lektionen): von print() und Variablen über Strings, Listen, Bedingungen und Schleifen bis zu Funktionen, Dictionaries, Fehlerbehandlung, Modulen, Dateien und Comprehensions. Erklärt auf Deutsch, mit lauffähigen Code-Beispielen und erwarteter Ausgabe. Erstes Programmier-Set (domain: programming, schema v1.3).",
+      "description": "Einführung in die Programmierung mit Python für Deutschsprachige (15 Lektionen): von print() und Variablen über Strings, Listen, Bedingungen und Schleifen bis zu Funktionen, Dictionaries, Fehlerbehandlung, Modulen, Dateien und Comprehensions. Erklärt auf Deutsch, mit lauffähigen Code-Beispielen und erwarteter Ausgabe. Erstes Programmier-Set (domain: programming).",
       "source_language": "de",
       "target_language": "de",
       "level": "a1",
