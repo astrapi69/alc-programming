@@ -3,7 +3,7 @@
 # Dritter Teil der React-Reihe, und bewusst anders gebaut als Teil 1 und 2.
 # Dort prüfen die Übungen Begriffe; hier hängt jede Übung an einem
 # Code-Artefakt: pro Lektion eine Komponente, an der die Lektion arbeitet und
-# auf die sich alle acht Übungen beziehen. Nicht "was macht X", sondern:
+# auf die sich alle Übungen beziehen. Nicht "was macht X", sondern:
 # hier steht Code, was passiert.
 #
 # Daraus folgt die Typenwahl. Kein cloze im select-Modus mit leerem
@@ -41,12 +41,24 @@ sets:
     domain: programming
     level: B2
     path: sets/de/react-19
-    version: '1.0.0'
+    version: '1.1.0'
     lesson_count: 8
     tags:
       - programming
       - react
 metadata:
+  # Version 1.1.0 hat Lektion 08 um zwei Übungen gekürzt, damit sie unter die
+  # Höchstdauer von 18 Minuten kommt (#66): eine Fehlerkorrektur, die dieselbe
+  # Frage stellte wie das Codelesen davor, und eine Zuordnung von Neuerungen
+  # zu Versionsnummern. Die App archiviert den Fortschritt hinter diesen IDs.
+  # Die Liste wächst nur.
+  retired_ids:
+    - ex-mue1psnt04c00
+    - ex-mue1psnt04h4d
+    - pair-mue3uavm002il
+    - pair-mue3uavm003o9
+    - pair-mue3uavm0048z
+    - pair-mue3uavm005vp
   author: Asterios Raptis
   license: CC-BY-SA-4.0
   lessons:
