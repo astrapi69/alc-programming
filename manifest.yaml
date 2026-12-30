@@ -1,6 +1,6 @@
 # Wurzel-Manifest von alc-programming - die Programmier-Reihe.
 #
-# Adaptive-Learner-Content-Repo für Programmierung. Drei deutschsprachige
+# Adaptive-Learner-Content-Repo für Programmierung. Vier deutschsprachige
 # Sets (domain: programming) nach aufsteigendem Niveau:
 #
 #   python-basics          Python - Grundlagen             (A1, 15 Lektionen)
@@ -21,8 +21,8 @@ schema_version: '1.5'
 name: Adaptive Learner - Programmierung
 description: >-
   Programmier-Inhalte für Adaptive Learner: Python-Grundlagen für
-  Einsteiger sowie eine zweiteilige React-Reihe (Grundlagen und
-  Fortgeschritten), alle auf Deutsch erklärt.
+  Einsteiger sowie eine dreiteilige React-Reihe (Grundlagen,
+  Fortgeschritten und React 19), alle auf Deutsch erklärt.
 sets:
   - id: python-basics-from-de
     title: Python - Grundlagen
