@@ -8,8 +8,8 @@ content repository for **Programmierung** (programming): a Git repository
 of plain lesson files that the app loads directly and no vendor can lock
 away.
 
-It ships three German-language knowledge sets (domain `programming`) in ascending difficulty: a Python
-beginners course and a two-part React series. This repository was
+It ships four German-language knowledge sets (domain `programming`) in ascending difficulty: a Python
+beginners course and a three-part React series. This repository was
 created from
 [adaptive-learner-content-template](https://github.com/astrapi69/adaptive-learner-content-template),
 which provides the schema mirror, validator, CI and authoring tooling
@@ -24,7 +24,7 @@ described below.
 
 ## Die Sets
 
-Drei Sets, 28 Lektionen, Quell- und Zielsprache Deutsch. Empfohlene
+Vier Sets, 36 Lektionen, Quell- und Zielsprache Deutsch. Empfohlene
 Reihenfolge:
 
 ### Teil 1: `sets/de/python-basics` (A1, 15 Lektionen)
@@ -75,11 +75,27 @@ mit lauffähigen Code-Beispielen und erwarteter Ausgabe.
 | 07 | `07-formulare.json` | Formulare: controlled vs. uncontrolled |
 | 08 | `08-komposition-patterns.json` | Komposition und Patterns |
 
+### Teil 4: `sets/de/react-19` (B2, 8 Lektionen)
+
+Dritter Teil der React-Reihe: React 19 an durchgehenden Code-Beispielen,
+mit einer Abschlussprüfung in Lektion 08.
+
+| # | Lesson | Titel |
+|---|--------|-------|
+| 01 | `01-actions-useactionstate.json` | Actions und useActionState |
+| 02 | `02-useformstatus-useoptimistic.json` | useFormStatus und useOptimistic |
+| 03 | `03-use-promises-context.json` | use: Promises und Context lesen |
+| 04 | `04-ref-als-prop.json` | ref als Prop, forwardRef auf dem Weg hinaus |
+| 05 | `05-server-components.json` | Server Components: was wo läuft |
+| 06 | `06-suspense-streaming.json` | Suspense-Grenzen, Streaming und gebündelte Enthüllung |
+| 07 | `07-useeffectevent-activity.json` | useEffectEvent und Activity |
+| 08 | `08-viewtransition-fragment-refs.json` | ViewTransition, Fragment Refs und Abschlussprüfung |
+
 ## What's inside
 
 - `manifest.yaml`: the root manifest listing the sets.
 - `sets/de/python-basics/`, `sets/de/react-grundlagen/`,
-  `sets/de/react-fortgeschritten/`: the lesson sets.
+  `sets/de/react-fortgeschritten/`, `sets/de/react-19/`: the lesson sets.
 - `schema/`: the pinned [`learn-content-engine`](https://github.com/astrapi69/learn-content-engine)
   schema mirror; [`engine-version.txt`](schema/engine-version.txt) holds the
   pinned engine version and is the source of truth. This is what the content
