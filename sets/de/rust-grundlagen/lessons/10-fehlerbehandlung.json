@@ -1,0 +1,553 @@
+{
+  "id": "10-fehlerbehandlung",
+  "title": "Fehlerbehandlung und Abschlussprüfung",
+  "description": "Result für Fehler, mit denen ein Programm rechnen muss, panic! für die anderen, und das Fragezeichen, das einen Fehler weiterreicht. Am Ende die Prüfung über das ganze Set.",
+  "target_language": "de",
+  "source_language": "de",
+  "domain": "programming",
+  "estimated_minutes": 18,
+  "requires_extensions": [
+    "ext:al-reading-comprehension@1",
+    "ext:al-parsons@1",
+    "ext:al-error-correction@1",
+    "ext:al-categorization@1",
+    "ext:al-graded-quiz@1"
+  ],
+  "cards": [
+    {
+      "id": "result",
+      "stable_id": "card-myacsirh061g3",
+      "front": "Result<T, E>",
+      "back": "Entweder Ok(wert) oder Err(fehler). Eine Funktion, die scheitern kann, gibt ein Result zurück, und der Aufrufer muss beide Fälle behandeln.",
+      "notes": "Wie bei Option geht das mit match oder mit unwrap_or.",
+      "media_type": "text",
+      "difficulty": 3,
+      "tags": [
+        "rust",
+        "fehler"
+      ]
+    },
+    {
+      "id": "fragezeichen",
+      "stable_id": "card-myacsirh062pm",
+      "front": "Der Operator ?",
+      "back": "Hinter einem Result: bei Ok geht es mit dem Wert weiter, bei Err endet die Funktion sofort und gibt den Fehler an ihren Aufrufer zurück.",
+      "notes": "Erlaubt nur in einer Funktion, die selbst ein Result oder ein Option zurückgibt.",
+      "media_type": "text",
+      "difficulty": 4,
+      "tags": [
+        "rust",
+        "fehler"
+      ]
+    },
+    {
+      "id": "panic",
+      "stable_id": "card-myacsirh063nw",
+      "front": "panic!",
+      "back": "Bricht das Programm mit einer Meldung ab. Gedacht für Fehler, die nicht vorkommen dürften, nicht für erwartbare wie eine falsche Eingabe.",
+      "notes": "unwrap löst bei Err oder None einen solchen Abbruch aus.",
+      "media_type": "text",
+      "difficulty": 3,
+      "tags": [
+        "rust",
+        "fehler"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "type": "theory",
+      "title": "Zwei Arten von Fehlern",
+      "body": "# Erwartbare Fehler: Result\n\nManches geht im Betrieb schief, ohne dass das Programm falsch wäre: die Eingabe ist keine Zahl, eine Datei fehlt. Dafür gibt es `Result<T, E>`, ein enum mit zwei Varianten:\n\n- `Ok(wert)` trägt das Ergebnis vom Typ `T`,\n- `Err(fehler)` trägt den Fehler vom Typ `E`.\n\nWie bei `Option` kommt niemand an den Wert, ohne den anderen Fall zu behandeln: mit `match`, mit `unwrap_or` oder mit dem Operator `?`.\n\nEin Beispiel ist `parse`. Es wandelt Text in eine Zahl und gibt ein `Result` zurück, denn nicht jeder Text ist eine Zahl. Welcher Zahlentyp gemeint ist, sagt die Typangabe an der Variablen.\n\n# Fehler, die nicht vorkommen dürften: panic!\n\nAnders liegt es, wenn das Programm selbst in einen Zustand gerät, den es ausgeschlossen hat. `panic!` bricht es dann mit einer Meldung ab. Das ist kein Ersatz für `Result`: ein Abbruch lässt dem Aufrufer keine Wahl."
+    },
+    {
+      "id": "artefakt",
+      "type": "theory",
+      "title": "Das Programm, an dem diese Lektion arbeitet",
+      "body": "# Das Artefakt\n\nAlle Übungen dieser Lektion beziehen sich auf dieses Programm. Lies es einmal ganz.\n\n```rust\nuse std::num::ParseIntError;\n\nfn verdopple(eingabe: &str) -> Result<u32, ParseIntError> {\n    let menge: u32 = eingabe.trim().parse()?;\n    Ok(menge * 2)\n}\n\nfn anteil(summe: u32, personen: u32) -> u32 {\n    if personen == 0 {\n        panic!(\"Niemand da zum Teilen\");\n    }\n    summe / personen\n}\n\nfn main() {\n    match verdopple(\" 21 \") {\n        Ok(wert) => println!(\"Doppelt: {wert}\"),\n        Err(fehler) => println!(\"Fehler: {fehler}\"),\n    }\n\n    match verdopple(\"viel\") {\n        Ok(wert) => println!(\"Doppelt: {wert}\"),\n        Err(fehler) => println!(\"Fehler: {fehler}\"),\n    }\n\n    let sicher = verdopple(\"x\").unwrap_or(0);\n    println!(\"Ersatzwert: {sicher}\");\n\n    println!(\"Anteil: {}\", anteil(42, 2));\n    println!(\"Anteil: {}\", anteil(42, 0));\n}\n```\n\nSeine Ausgabe:\n\n```text\nDoppelt: 42\nFehler: invalid digit found in string\nErsatzwert: 0\nAnteil: 21\n```\n\nDanach bricht das Programm ab. Die Meldung nennt die Stelle im Quelltext und den Text `Niemand da zum Teilen`.\n\nIn `verdopple` steht hinter `parse()` ein Fragezeichen. Liefert `parse` ein `Ok`, geht es mit der Zahl weiter. Liefert es ein `Err`, endet `verdopple` an dieser Stelle und gibt den Fehler an `main` zurück. `trim` entfernt vorher die Leerzeichen am Rand, denn an ihnen scheitert `parse`.\n\n`anteil` prüft seinen Teiler selbst. Ein Aufruf mit 0 Personen ist ein Fehler im Programm, keine falsche Eingabe, deshalb `panic!`."
+    },
+    {
+      "id": "vertiefung",
+      "type": "theory",
+      "title": "Das Fragezeichen und unwrap",
+      "body": "# Wo das Fragezeichen stehen darf\n\nDas `?` gibt einen Fehler an den Aufrufer zurück. Dazu muss der Rückgabetyp der Funktion einen Fehler tragen können:\n\n```rust\nfn verdopple(eingabe: &str) -> u32 {\n    let menge: u32 = eingabe.trim().parse()?;\n    menge * 2\n}\n\nfn main() {\n    println!(\"{}\", verdopple(\"21\"));\n}\n```\n\nDer Compiler lehnt das ab: `verdopple` gibt ein `u32` zurück, und darin hat ein Fehler keinen Platz.\n\n# unwrap\n\n```rust\nfn main() {\n    let menge: u32 = \"viel\".parse().unwrap();\n    println!(\"{menge}\");\n}\n```\n\n`unwrap` nimmt den Wert aus einem `Ok` und löst bei `Err` einen Abbruch aus. Dieses Programm endet mit der Meldung `called Result::unwrap() on an Err value`. Für einen schnellen Versuch ist das in Ordnung. In einem Programm, das andere benutzen, behandelt man den Fehler oder reicht ihn mit `?` weiter.\n\n# Wie es weitergeht\n\nMit dieser Lektion endet das Set. Zum Weiterlernen bieten sich Traits und generische Typen an, danach Lebensdauern, Module und Tests."
+    },
+    {
+      "id": "ex-programm-lesen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Das Programm lesen",
+      "exercise": {
+        "id": "ex-programm-lesen",
+        "stable_id": "ex-myacsirh064yq",
+        "type": "ext:al-reading-comprehension",
+        "prompt": "Beantworte drei Fragen zu diesem Programm.",
+        "card_ids": [
+          "result"
+        ],
+        "ext_payload": {
+          "passage": "use std::num::ParseIntError;\n\nfn verdopple(eingabe: &str) -> Result<u32, ParseIntError> {\n    let menge: u32 = eingabe.trim().parse()?;\n    Ok(menge * 2)\n}\n\nfn anteil(summe: u32, personen: u32) -> u32 {\n    if personen == 0 {\n        panic!(\"Niemand da zum Teilen\");\n    }\n    summe / personen\n}\n\nfn main() {\n    match verdopple(\" 21 \") {\n        Ok(wert) => println!(\"Doppelt: {wert}\"),\n        Err(fehler) => println!(\"Fehler: {fehler}\"),\n    }\n\n    match verdopple(\"viel\") {\n        Ok(wert) => println!(\"Doppelt: {wert}\"),\n        Err(fehler) => println!(\"Fehler: {fehler}\"),\n    }\n\n    let sicher = verdopple(\"x\").unwrap_or(0);\n    println!(\"Ersatzwert: {sicher}\");\n\n    println!(\"Anteil: {}\", anteil(42, 2));\n    println!(\"Anteil: {}\", anteil(42, 0));\n}",
+          "questions": [
+            {
+              "prompt": "Wie kommt die Zeile Fehler: invalid digit found in string zustande?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "parse scheitert an \"viel\", das ? gibt den Fehler aus verdopple zurück, und in main passt der Zweig Err",
+                  "correct": true
+                },
+                {
+                  "text": "panic! in anteil schreibt diese Zeile"
+                },
+                {
+                  "text": "unwrap_or(0) gibt sie aus, weil es einen Ersatzwert einsetzt"
+                },
+                {
+                  "text": "Der Compiler meldet sie beim Übersetzen"
+                }
+              ]
+            },
+            {
+              "prompt": "Was änderte sich, wenn in verdopple das trim() fehlte?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "Auch der erste Aufruf mit \" 21 \" endete im Zweig Err, denn parse scheitert an den Leerzeichen",
+                  "correct": true
+                },
+                {
+                  "text": "Nichts, parse überliest Leerzeichen am Rand"
+                },
+                {
+                  "text": "Das Programm ließe sich nicht mehr übersetzen"
+                },
+                {
+                  "text": "Der erste Aufruf gäbe Doppelt: 21 aus"
+                }
+              ]
+            },
+            {
+              "prompt": "Welche Zeile gibt das Programm als letzte aus, bevor es abbricht?",
+              "type": "free_text",
+              "accept": [
+                "Anteil: 21",
+                "21"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-anteil-bauen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Erst prüfen, dann rechnen",
+      "exercise": {
+        "id": "ex-anteil-bauen",
+        "stable_id": "ex-myacsirh065pu",
+        "type": "ext:al-parsons",
+        "prompt": "Bringe die Zeilen der Funktion in die richtige Reihenfolge und Einrückung. Die Prüfung steht vor der Rechnung.",
+        "card_ids": [
+          "panic"
+        ],
+        "ext_payload": {
+          "language": "rust",
+          "lines": [
+            {
+              "code": "fn anteil(summe: u32, personen: u32) -> u32 {",
+              "indent": 0
+            },
+            {
+              "code": "if personen == 0 {",
+              "indent": 1
+            },
+            {
+              "code": "panic!(\"Niemand da zum Teilen\");",
+              "indent": 2
+            },
+            {
+              "code": "}",
+              "indent": 1
+            },
+            {
+              "code": "summe / personen",
+              "indent": 1
+            },
+            {
+              "code": "}",
+              "indent": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-ok-statt-some",
+      "type": "exercise",
+      "theory_ref": "intro",
+      "title": "Die Varianten von Result",
+      "exercise": {
+        "id": "ex-ok-statt-some",
+        "stable_id": "ex-myacsirh066uh",
+        "type": "ext:al-error-correction",
+        "prompt": "Dieser Zweig soll den Erfolgsfall eines Result behandeln, nennt aber eine Variante von Option. Markiere die falsche Marke und schreibe sie richtig.",
+        "card_ids": [
+          "result"
+        ],
+        "ext_payload": {
+          "tokens": [
+            "Some(wert)",
+            "=>",
+            "println!(\"Doppelt: {wert}\"),"
+          ],
+          "error_index": 0,
+          "accept": [
+            "Ok(wert)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-fragezeichen-ohne-result",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "Das Fragezeichen am falschen Ort",
+      "exercise": {
+        "id": "ex-fragezeichen-ohne-result",
+        "stable_id": "ex-myacsirh0676r",
+        "type": "multiple_choice",
+        "prompt": "Was geschieht, wenn verdopple den Rückgabetyp u32 bekommt und das ? hinter parse() stehen bleibt?",
+        "card_ids": [
+          "fragezeichen"
+        ],
+        "options": [
+          {
+            "text": "Der Compiler lehnt es ab: das ? ist nur in einer Funktion erlaubt, die ein Result oder ein Option zurückgibt",
+            "correct": true, "stable_id": "opt-myacsirh068sy"
+          },
+          {
+            "text": "Das Programm bricht bei einem Fehler beim Lauf ab", "stable_id": "opt-myacsirh069nk"
+          },
+          {
+            "text": "Bei einem Fehler gibt verdopple 0 zurück", "stable_id": "opt-myacsirh06aio"
+          },
+          {
+            "text": "Der Compiler ändert den Rückgabetyp von selbst in ein Result", "stable_id": "opt-myacsirh06b25"
+          }
+        ],
+        "explanation": "Das ? gibt im Fehlerfall ein Err aus der Funktion zurück. Ein u32 kann keinen Fehler tragen, also passt der Rückgabetyp nicht, und der Compiler sagt das schon beim Übersetzen."
+      }
+    },
+    {
+      "id": "ex-fragezeichen-setzen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Den Fehler weiterreichen",
+      "exercise": {
+        "id": "ex-fragezeichen-setzen",
+        "stable_id": "ex-myacsirh06cgr",
+        "type": "cloze",
+        "prompt": "Ergänze das Zeichen, das bei einem Fehler aus der Funktion zurückkehrt und sonst die Zahl liefert.",
+        "card_ids": [
+          "fragezeichen"
+        ],
+        "cloze_mode": "type",
+        "sentence": "let menge: u32 = eingabe.trim().parse()___;",
+        "blanks": [
+          {
+            "accept": [
+              "?"
+            ], "stable_id": "blank-myacsirh06dzr"
+          }
+        ],
+        "hint": "Das Zeichen steht sonst am Ende einer Frage."
+      }
+    },
+    {
+      "id": "ex-result-oder-panic",
+      "type": "exercise",
+      "theory_ref": "intro",
+      "title": "Result oder panic!",
+      "exercise": {
+        "id": "ex-result-oder-panic",
+        "stable_id": "ex-myacsirh06e8s",
+        "type": "ext:al-categorization",
+        "prompt": "Welches Mittel passt zu welcher Lage? Ordne zu.",
+        "card_ids": [
+          "result",
+          "panic"
+        ],
+        "ext_payload": {
+          "categories": [
+            {
+              "name": "Result",
+              "items": [
+                "Die Eingabe eines Benutzers ist keine Zahl",
+                "Eine Datei, die gelesen werden soll, gibt es nicht",
+                "Ein Server antwortet nicht"
+              ]
+            },
+            {
+              "name": "panic!",
+              "items": [
+                "Eine Funktion wird mit einem Wert aufgerufen, den sie ausdrücklich ausschließt",
+                "Das Programm gerät in einen Zustand, den es selbst für unmöglich hält",
+                "Ein Index, den das Programm selbst berechnet hat, liegt hinter dem Ende der Liste"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-unwrap-auf-err",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "unwrap bei einem Fehler",
+      "exercise": {
+        "id": "ex-unwrap-auf-err",
+        "stable_id": "ex-myacsirh06frw",
+        "type": "multiple_choice",
+        "prompt": "Was tut let menge: u32 = \"viel\".parse().unwrap();?",
+        "card_ids": [
+          "panic"
+        ],
+        "options": [
+          {
+            "text": "Das Programm wird übersetzt und bricht beim Lauf ab, weil unwrap auf ein Err trifft",
+            "correct": true, "stable_id": "opt-myacsirh06gjw"
+          },
+          {
+            "text": "Der Compiler lehnt die Zeile ab, weil \"viel\" keine Zahl ist", "stable_id": "opt-myacsirh06hk7"
+          },
+          {
+            "text": "menge bekommt den Wert 0", "stable_id": "opt-myacsirh06ipd"
+          },
+          {
+            "text": "menge bekommt den Wert None", "stable_id": "opt-myacsirh06jxd"
+          }
+        ],
+        "explanation": "Ob ein Text eine Zahl ist, entscheidet sich erst beim Lauf. parse liefert hier ein Err, und unwrap antwortet darauf mit einem Abbruch. Einen Ersatzwert gibt es nur mit unwrap_or."
+      }
+    },
+    {
+      "id": "ex-abschluss",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "Abschlussprüfung",
+      "exercise": {
+        "id": "ex-abschluss",
+        "stable_id": "ex-myacsirh06k7a",
+        "type": "ext:al-graded-quiz",
+        "prompt": "Zehn Fragen quer durch das Set. Bestanden ab 70 Prozent.",
+        "ext_payload": {
+          "pass_threshold": 70,
+          "questions": [
+            {
+              "prompt": "Was tut ein zweites let mit einem Namen, den es schon gibt?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "Es legt eine neue Variable an, die die alte verdeckt",
+                  "correct": true
+                },
+                {
+                  "text": "Es weist der vorhandenen Variablen einen neuen Wert zu"
+                },
+                {
+                  "text": "Es ist ein Fehler, ein Name darf nur einmal angelegt werden"
+                },
+                {
+                  "text": "Es macht die vorhandene Variable veränderlich"
+                }
+              ],
+              "points": 1
+            },
+            {
+              "prompt": "Der Rumpf einer Funktion endet mit einem Ausdruck ohne Semikolon. Was bedeutet das?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "Der Wert dieses Ausdrucks ist der Rückgabewert",
+                  "correct": true
+                },
+                {
+                  "text": "Die Funktion gibt nichts zurück"
+                },
+                {
+                  "text": "Der Compiler meldet ein fehlendes Semikolon"
+                },
+                {
+                  "text": "Der Ausdruck wird übersprungen"
+                }
+              ],
+              "points": 1
+            },
+            {
+              "prompt": "Welche Werte durchläuft for n in 1..4?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "1, 2 und 3",
+                  "correct": true
+                },
+                {
+                  "text": "1, 2, 3 und 4"
+                },
+                {
+                  "text": "2 und 3"
+                },
+                {
+                  "text": "0, 1, 2 und 3"
+                }
+              ],
+              "points": 1
+            },
+            {
+              "prompt": "let a = String::from(\"Tee\"); let b = a; Was gilt danach für a?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "a ist nicht mehr benutzbar, der Besitz ist zu b gewandert",
+                  "correct": true
+                },
+                {
+                  "text": "a und b besitzen denselben Text gemeinsam"
+                },
+                {
+                  "text": "b ist eine Kopie, a bleibt unverändert benutzbar"
+                },
+                {
+                  "text": "a ist leer, aber weiter benutzbar"
+                }
+              ],
+              "points": 2
+            },
+            {
+              "prompt": "Welche Referenzen darf es zur selben Zeit auf einen Wert geben?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "Beliebig viele geteilte oder genau eine exklusive",
+                  "correct": true
+                },
+                {
+                  "text": "Beliebig viele geteilte und dazu eine exklusive"
+                },
+                {
+                  "text": "Höchstens eine, gleich welcher Art"
+                },
+                {
+                  "text": "Beliebig viele exklusive, solange niemand liest"
+                }
+              ],
+              "points": 2
+            },
+            {
+              "prompt": "Was zählt len() bei einem Text?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "Die Bytes",
+                  "correct": true
+                },
+                {
+                  "text": "Die Zeichen"
+                },
+                {
+                  "text": "Die Wörter"
+                },
+                {
+                  "text": "Die Zeichen ohne Umlaute"
+                }
+              ],
+              "points": 1
+            },
+            {
+              "prompt": "Mit welchem ersten Parameter beginnt eine Methode, die ihren Wert ändert?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "&mut self",
+                  "correct": true
+                },
+                {
+                  "text": "&self"
+                },
+                {
+                  "text": "mut self:"
+                },
+                {
+                  "text": "Self"
+                }
+              ],
+              "points": 1
+            },
+            {
+              "prompt": "Ein enum bekommt eine weitere Variante. Was geschieht mit einem match, das jede bisherige Variante einzeln behandelt?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "Es wird nicht mehr übersetzt, bis auch die neue Variante einen Zweig findet",
+                  "correct": true
+                },
+                {
+                  "text": "Es läuft weiter und überspringt die neue Variante"
+                },
+                {
+                  "text": "Es bricht beim Lauf ab, sobald die neue Variante vorkommt"
+                },
+                {
+                  "text": "Der Compiler ergänzt einen leeren Zweig"
+                }
+              ],
+              "points": 2
+            },
+            {
+              "prompt": "Ein Vec hat drei Einträge. Was liefert preise.get(9)?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "None",
+                  "correct": true
+                },
+                {
+                  "text": "Einen Abbruch mit index out of bounds"
+                },
+                {
+                  "text": "Some(0)"
+                },
+                {
+                  "text": "Den letzten Eintrag"
+                }
+              ],
+              "points": 1
+            },
+            {
+              "prompt": "Was tut ein ? hinter einem Result, das ein Err ist?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "Die Funktion endet sofort und gibt den Fehler an ihren Aufrufer zurück",
+                  "correct": true
+                },
+                {
+                  "text": "Das Programm bricht ab"
+                },
+                {
+                  "text": "Der Fehler wird verworfen, und es geht mit 0 weiter"
+                },
+                {
+                  "text": "Der Fehler wird ausgegeben, und die Funktion läuft weiter"
+                }
+              ],
+              "points": 1
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

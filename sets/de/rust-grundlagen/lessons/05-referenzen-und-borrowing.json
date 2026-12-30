@@ -1,0 +1,378 @@
+{
+  "id": "05-referenzen-und-borrowing",
+  "title": "Referenzen und Borrowing",
+  "description": "Einen Wert ausleihen, statt ihn wegzugeben: geteilt zum Lesen, exklusiv zum Ändern. Dazu der Aufbau einer Compilermeldung. Alle Übungen arbeiten an einem Programm, das eine Textzeile erweitert.",
+  "target_language": "de",
+  "source_language": "de",
+  "domain": "programming",
+  "estimated_minutes": 16,
+  "requires_extensions": [
+    "ext:al-reading-comprehension@1",
+    "ext:al-parsons@1",
+    "ext:al-error-correction@1",
+    "ext:al-categorization@1"
+  ],
+  "cards": [
+    {
+      "id": "geteilte-referenz",
+      "stable_id": "card-myacsird02mfv",
+      "front": "&T: geteilte Referenz",
+      "back": "Leiht einen Wert zum Lesen aus. Der Besitz bleibt, wo er ist, und es darf beliebig viele geteilte Referenzen zugleich geben.",
+      "notes": "Ausleihen heißt auf Englisch borrowing.",
+      "media_type": "text",
+      "difficulty": 2,
+      "tags": [
+        "rust",
+        "borrowing"
+      ]
+    },
+    {
+      "id": "exklusive-referenz",
+      "stable_id": "card-myacsird02nam",
+      "front": "&mut T: exklusive Referenz",
+      "back": "Leiht einen Wert zum Lesen und Schreiben aus. Solange sie benutzt wird, darf es keine zweite Referenz auf denselben Wert geben, weder geteilt noch exklusiv.",
+      "notes": "Der Wert selbst muss dafür mit let mut angelegt sein.",
+      "media_type": "text",
+      "difficulty": 3,
+      "tags": [
+        "rust",
+        "borrowing"
+      ]
+    },
+    {
+      "id": "borrow-regel",
+      "stable_id": "card-myacsird02olj",
+      "front": "Die Regel des Ausleihens",
+      "back": "Zur selben Zeit entweder beliebig viele & oder genau eine &mut. Und keine Referenz darf länger leben als der Wert, auf den sie zeigt.",
+      "notes": "Der Compiler prüft das beim Übersetzen. Ein Programm, das die Regel bricht, entsteht gar nicht erst.",
+      "media_type": "text",
+      "difficulty": 3,
+      "tags": [
+        "rust",
+        "borrowing"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "type": "theory",
+      "title": "Ausleihen statt weggeben",
+      "body": "# Referenzen\n\nIn der letzten Lektion hat ein Funktionsaufruf den Besitz eines Strings mitgenommen. Meist soll eine Funktion einen Wert aber nur **benutzen**. Dafür gibt es Referenzen:\n\n- `&zeile` leiht den Wert zum **Lesen** aus. Der passende Parametertyp ist `&String`.\n- `&mut zeile` leiht ihn zum **Ändern** aus. Der passende Parametertyp ist `&mut String`, und `zeile` muss mit `let mut` angelegt sein.\n\nDer Besitz bleibt in beiden Fällen beim Aufrufer. Nach dem Aufruf kann er mit dem Wert weiterarbeiten. Das Ausleihen heißt **Borrowing**.\n\n# Die Regel\n\nZur selben Zeit gibt es auf einen Wert entweder beliebig viele geteilte Referenzen (`&`) oder genau **eine** exklusive (`&mut`). Wer liest, kann sich so darauf verlassen, dass niemand gleichzeitig schreibt."
+    },
+    {
+      "id": "artefakt",
+      "type": "theory",
+      "title": "Das Programm, an dem diese Lektion arbeitet",
+      "body": "# Das Artefakt\n\nAlle Übungen dieser Lektion beziehen sich auf dieses Programm. Lies es einmal ganz.\n\n```rust\nfn anzahl_zeichen(text: &String) -> usize {\n    text.len()\n}\n\nfn erweitern(text: &mut String, zusatz: &str) {\n    text.push_str(zusatz);\n}\n\nfn main() {\n    let mut zeile = String::from(\"Hallo\");\n    let vorher = anzahl_zeichen(&zeile);\n    erweitern(&mut zeile, \", Welt\");\n    let nachher = anzahl_zeichen(&zeile);\n    println!(\"{zeile}: {vorher} -> {nachher}\");\n\n    let erste = &zeile;\n    let zweite = &zeile;\n    println!(\"{erste} / {zweite}\");\n\n    let schreibend = &mut zeile;\n    schreibend.push('!');\n    println!(\"{zeile}\");\n}\n```\n\nSeine Ausgabe:\n\n```text\nHallo, Welt: 5 -> 11\nHallo, Welt / Hallo, Welt\nHallo, Welt!\n```\n\n`anzahl_zeichen` liest nur, `erweitern` ändert. Im zweiten Absatz von `main` gibt es zwei geteilte Referenzen zugleich, das ist erlaubt. Die exklusive Referenz `schreibend` entsteht erst danach: `erste` und `zweite` werden hinter ihrer `println!`-Zeile nicht mehr benutzt und zählen ab da nicht mehr als ausgeliehen."
+    },
+    {
+      "id": "vertiefung",
+      "type": "theory",
+      "title": "Compilerfehler lesen",
+      "body": "# Wenn die Regel gebrochen wird\n\nHier wird `erste` noch gebraucht, nachdem die exklusive Referenz angelegt ist:\n\n```rust\nfn main() {\n    let mut zeile = String::from(\"Hallo\");\n    let erste = &zeile;\n    let schreibend = &mut zeile;\n    schreibend.push('!');\n    println!(\"{erste}\");\n}\n```\n\nDer Compiler meldet:\n\n```text\nerror[E0502]: cannot borrow `zeile` as mutable because it is also borrowed as immutable\n```\n\nEine solche Meldung hat immer denselben Aufbau. Oben stehen der Fehlercode und ein Satz, der das Problem nennt. Darunter zeigt der Compiler den Code und markiert die beteiligten Stellen: `immutable borrow occurs here` an `&zeile`, `mutable borrow occurs here` an `&mut zeile` und `immutable borrow later used here` an der Zeile mit `println!`. Die dritte Marke ist der Schlüssel: gäbe es diese spätere Benutzung nicht, wäre das Programm in Ordnung.\n\n# Eine Referenz überlebt ihren Wert nicht\n\n```rust\nfn main() {\n    let verweis;\n    {\n        let text = String::from(\"Hallo\");\n        verweis = &text;\n    }\n    println!(\"{verweis}\");\n}\n```\n\n`text` wird an der schließenden Klammer des Blocks freigegeben, `verweis` würde danach ins Leere zeigen. Der Compiler lehnt das ab: `text` does not live long enough."
+    },
+    {
+      "id": "ex-programm-lesen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Das Programm lesen",
+      "exercise": {
+        "id": "ex-programm-lesen",
+        "stable_id": "ex-myacsird02p8l",
+        "type": "ext:al-reading-comprehension",
+        "prompt": "Beantworte drei Fragen zu diesem Programm.",
+        "card_ids": [
+          "geteilte-referenz"
+        ],
+        "ext_payload": {
+          "passage": "fn anzahl_zeichen(text: &String) -> usize {\n    text.len()\n}\n\nfn erweitern(text: &mut String, zusatz: &str) {\n    text.push_str(zusatz);\n}\n\nfn main() {\n    let mut zeile = String::from(\"Hallo\");\n    let vorher = anzahl_zeichen(&zeile);\n    erweitern(&mut zeile, \", Welt\");\n    let nachher = anzahl_zeichen(&zeile);\n    println!(\"{zeile}: {vorher} -> {nachher}\");\n\n    let erste = &zeile;\n    let zweite = &zeile;\n    println!(\"{erste} / {zweite}\");\n\n    let schreibend = &mut zeile;\n    schreibend.push('!');\n    println!(\"{zeile}\");\n}",
+          "questions": [
+            {
+              "prompt": "Was gibt die erste println!-Zeile aus?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "Hallo, Welt: 5 -> 11",
+                  "correct": true
+                },
+                {
+                  "text": "Hallo: 5 -> 11"
+                },
+                {
+                  "text": "Hallo, Welt: 5 -> 12"
+                },
+                {
+                  "text": "Hallo, Welt: 11 -> 11"
+                }
+              ]
+            },
+            {
+              "prompt": "Warum darf main nach dem Aufruf anzahl_zeichen(&zeile) weiter mit zeile arbeiten?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "Weil die Funktion den Wert nur ausleiht; der Besitz bleibt bei main",
+                  "correct": true
+                },
+                {
+                  "text": "Weil len() den String an main zurückgibt"
+                },
+                {
+                  "text": "Weil String zu den Copy-Typen gehört"
+                },
+                {
+                  "text": "Weil die Funktion mit einer eigenen Kopie des Texts arbeitet"
+                }
+              ]
+            },
+            {
+              "prompt": "Welches Zeichen hängt die Zeile mit schreibend an den Text an?",
+              "type": "free_text",
+              "accept": [
+                "!",
+                "'!'"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-exklusiv-ausleihen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Zum Ändern ausleihen",
+      "exercise": {
+        "id": "ex-exklusiv-ausleihen",
+        "stable_id": "ex-myacsird02qk3",
+        "type": "ext:al-parsons",
+        "prompt": "Bringe die Zeilen in die richtige Reihenfolge und Einrückung: zuerst die Funktion erweitern, dann main.",
+        "card_ids": [
+          "exklusive-referenz"
+        ],
+        "ext_payload": {
+          "language": "rust",
+          "lines": [
+            {
+              "code": "fn erweitern(text: &mut String, zusatz: &str) {",
+              "indent": 0
+            },
+            {
+              "code": "text.push_str(zusatz);",
+              "indent": 1
+            },
+            {
+              "code": "}",
+              "indent": 0
+            },
+            {
+              "code": "fn main() {",
+              "indent": 0
+            },
+            {
+              "code": "let mut zeile = String::from(\"Hallo\");",
+              "indent": 1
+            },
+            {
+              "code": "erweitern(&mut zeile, \", Welt\");",
+              "indent": 1
+            },
+            {
+              "code": "println!(\"{zeile}\");",
+              "indent": 1
+            },
+            {
+              "code": "}",
+              "indent": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-referenz-geben",
+      "type": "exercise",
+      "theory_ref": "intro",
+      "title": "Eine Referenz übergeben",
+      "exercise": {
+        "id": "ex-referenz-geben",
+        "stable_id": "ex-myacsird02rai",
+        "type": "ext:al-error-correction",
+        "prompt": "Die Funktion anzahl_zeichen erwartet eine Referenz. Eine Marke in dieser Zeile passt nicht dazu. Markiere sie und schreibe sie richtig.",
+        "card_ids": [
+          "geteilte-referenz"
+        ],
+        "ext_payload": {
+          "tokens": [
+            "let",
+            "vorher",
+            "=",
+            "anzahl_zeichen(zeile);"
+          ],
+          "error_index": 3,
+          "accept": [
+            "anzahl_zeichen(&zeile);",
+            "anzahl_zeichen(&zeile)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-ausgabe-verschoben",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "Die Ausgabe eine Zeile später",
+      "exercise": {
+        "id": "ex-ausgabe-verschoben",
+        "stable_id": "ex-myacsird02s0k",
+        "type": "multiple_choice",
+        "prompt": "Was meldet der Compiler, wenn die Zeile println!(\"{erste} / {zweite}\"); erst hinter schreibend.push('!'); stünde?",
+        "card_ids": [
+          "exklusive-referenz",
+          "borrow-regel"
+        ],
+        "options": [
+          {
+            "text": "Einen Fehler: zeile ist noch geteilt ausgeliehen und kann nicht zugleich exklusiv ausgeliehen werden",
+            "correct": true, "stable_id": "opt-myacsird02tkr"
+          },
+          {
+            "text": "Nichts, die Reihenfolge dieser Zeilen ist gleichgültig", "stable_id": "opt-myacsird02u0m"
+          },
+          {
+            "text": "Einen Fehler, weil push nur auf einer Kopie arbeitet", "stable_id": "opt-myacsird02vl1"
+          },
+          {
+            "text": "Nichts, die Ausgabe zeigt dann den Text mit Ausrufezeichen", "stable_id": "opt-myacsird02wzw"
+          }
+        ],
+        "explanation": "Solange erste und zweite noch benutzt werden, sind sie geteilte Referenzen auf zeile. Dazwischen eine &mut anzulegen bricht die Regel, der Compiler meldet E0502. Im Programm geht es nur, weil die Ausgabe vor der exklusiven Referenz steht."
+      }
+    },
+    {
+      "id": "ex-parametertyp",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Der Typ zum Lesen",
+      "exercise": {
+        "id": "ex-parametertyp",
+        "stable_id": "ex-myacsird02x77",
+        "type": "cloze",
+        "prompt": "Ergänze den Parametertyp, mit dem anzahl_zeichen den String nur ausleiht.",
+        "card_ids": [
+          "geteilte-referenz"
+        ],
+        "cloze_mode": "type",
+        "sentence": "fn anzahl_zeichen(text: ___) -> usize {",
+        "blanks": [
+          {
+            "accept": [
+              "&String"
+            ], "stable_id": "blank-myacsird02ynj"
+          }
+        ],
+        "hint": "Vor dem Typnamen steht, was aus dem Wert eine Referenz macht."
+      }
+    },
+    {
+      "id": "ex-erlaubt-oder-nicht",
+      "type": "exercise",
+      "theory_ref": "intro",
+      "title": "Erlaubt oder abgelehnt",
+      "exercise": {
+        "id": "ex-erlaubt-oder-nicht",
+        "stable_id": "ex-myacsird02zia",
+        "type": "ext:al-categorization",
+        "prompt": "Ordne jede Lage danach ein, ob der Compiler sie zulässt.",
+        "card_ids": [
+          "borrow-regel"
+        ],
+        "ext_payload": {
+          "categories": [
+            {
+              "name": "erlaubt",
+              "items": [
+                "zwei geteilte Referenzen zur selben Zeit",
+                "eine exklusive Referenz, nachdem alle geteilten zuletzt benutzt wurden",
+                "eine geteilte Referenz an eine Funktion geben und danach weiterarbeiten"
+              ]
+            },
+            {
+              "name": "abgelehnt",
+              "items": [
+                "zwei exklusive Referenzen zur selben Zeit",
+                "eine exklusive Referenz, solange eine geteilte noch benutzt wird",
+                "eine Referenz auf einen Wert, dessen Block schon verlassen ist"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-meldungen-zuordnen",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "Vier Meldungen des Compilers",
+      "exercise": {
+        "id": "ex-meldungen-zuordnen",
+        "stable_id": "ex-myacsird030va",
+        "type": "matching",
+        "prompt": "Ordne jeder Meldung des Compilers zu, was im Programm falsch ist.",
+        "card_ids": [
+          "borrow-regel"
+        ],
+        "pairs": [
+          {
+            "left": "cannot borrow `zeile` as mutable more than once at a time",
+            "right": "zwei exklusive Referenzen zur selben Zeit", "stable_id": "pair-myacsird031lo"
+          },
+          {
+            "left": "cannot borrow `zeile` as mutable because it is also borrowed as immutable",
+            "right": "eine exklusive Referenz, während eine geteilte noch benutzt wird", "stable_id": "pair-myacsird032v0"
+          },
+          {
+            "left": "`text` does not live long enough",
+            "right": "eine Referenz soll länger leben als ihr Wert", "stable_id": "pair-myacsird033uy"
+          },
+          {
+            "left": "cannot borrow `*text` as mutable, as it is behind a `&` reference",
+            "right": "Schreiben durch eine Referenz, die nur lesen darf", "stable_id": "pair-myacsird0341g"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ex-warum-geht-es",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Drei Referenzen, kein Fehler",
+      "exercise": {
+        "id": "ex-warum-geht-es",
+        "stable_id": "ex-myacsird035se",
+        "type": "multiple_choice",
+        "prompt": "Warum darf im Programm schreibend = &mut zeile angelegt werden, obwohl es erste und zweite gibt?",
+        "card_ids": [
+          "exklusive-referenz"
+        ],
+        "options": [
+          {
+            "text": "Weil erste und zweite hinter ihrer letzten Benutzung nicht mehr als ausgeliehen zählen",
+            "correct": true, "stable_id": "opt-myacsird0369n"
+          },
+          {
+            "text": "Weil sich geteilte und exklusive Referenzen grundsätzlich nicht stören", "stable_id": "opt-myacsird037di"
+          },
+          {
+            "text": "Weil zeile mit let mut angelegt ist und deshalb beliebig viele &mut erlaubt", "stable_id": "opt-myacsird03828"
+          },
+          {
+            "text": "Weil println! die Referenzen löscht, die es ausgibt", "stable_id": "opt-myacsird039ki"
+          }
+        ],
+        "explanation": "Der Compiler betrachtet, wie lange eine Referenz wirklich gebraucht wird. erste und zweite kommen nach ihrer println!-Zeile nicht mehr vor, also ist zeile dann wieder frei für eine exklusive Referenz."
+      }
+    }
+  ]
+}

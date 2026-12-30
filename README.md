@@ -8,8 +8,9 @@ content repository for **Programmierung** (programming): a Git repository
 of plain lesson files that the app loads directly and no vendor can lock
 away.
 
-It ships four German-language knowledge sets (domain `programming`) in ascending difficulty: a Python
-beginners course and a three-part React series. This repository was
+It ships five German-language knowledge sets (domain `programming`): a Python
+beginners course, a three-part React series in ascending difficulty and a
+Rust basics course. This repository was
 created from
 [adaptive-learner-content-template](https://github.com/astrapi69/adaptive-learner-content-template),
 which provides the schema mirror, validator, CI and authoring tooling
@@ -24,8 +25,8 @@ described below.
 
 ## Die Sets
 
-Vier Sets, 36 Lektionen, Quell- und Zielsprache Deutsch. Empfohlene
-Reihenfolge:
+Fünf Sets, 46 Lektionen, Quell- und Zielsprache Deutsch. Empfohlene
+Reihenfolge für Python und die React-Reihe; das Rust-Set steht für sich:
 
 ### Teil 1: `sets/de/python-basics` (A1, 15 Lektionen)
 
@@ -91,11 +92,32 @@ mit einer Abschlussprüfung in Lektion 08.
 | 07 | `07-useeffectevent-activity.json` | useEffectEvent und Activity |
 | 08 | `08-viewtransition-fragment-refs.json` | ViewTransition, Fragment Refs und Abschlussprüfung |
 
+### Für sich: `sets/de/rust-grundlagen` (B1, 10 Lektionen)
+
+Rust für Leute, die schon in einer anderen Sprache programmieren: von
+`cargo` und Variablen über Ownership und Borrowing bis zu Enums,
+Sammlungen und Fehlerbehandlung. Jede Lektion arbeitet an einem Programm,
+und Lektion 10 endet mit einer Abschlussprüfung.
+
+| # | Lesson | Titel |
+|---|--------|-------|
+| 01 | `01-erste-schritte.json` | Erste Schritte: cargo, let und mut |
+| 02 | `02-datentypen-und-funktionen.json` | Datentypen und Funktionen |
+| 03 | `03-kontrollfluss.json` | Kontrollfluss: if, loop, while und for |
+| 04 | `04-ownership.json` | Ownership: wem ein Wert gehört |
+| 05 | `05-referenzen-und-borrowing.json` | Referenzen und Borrowing |
+| 06 | `06-strings-und-slices.json` | Strings und Slices |
+| 07 | `07-structs-und-methoden.json` | Structs und Methoden |
+| 08 | `08-enums-und-match.json` | Enums, match und Option |
+| 09 | `09-vec-und-hashmap.json` | Vec und HashMap |
+| 10 | `10-fehlerbehandlung.json` | Fehlerbehandlung und Abschlussprüfung |
+
 ## What's inside
 
 - `manifest.yaml`: the root manifest listing the sets.
 - `sets/de/python-basics/`, `sets/de/react-grundlagen/`,
-  `sets/de/react-fortgeschritten/`, `sets/de/react-19/`: the lesson sets.
+  `sets/de/react-fortgeschritten/`, `sets/de/react-19/`,
+  `sets/de/rust-grundlagen/`: the lesson sets.
 - `schema/`: the pinned [`learn-content-engine`](https://github.com/astrapi69/learn-content-engine)
   schema mirror; [`engine-version.txt`](schema/engine-version.txt) holds the
   pinned engine version and is the source of truth. This is what the content

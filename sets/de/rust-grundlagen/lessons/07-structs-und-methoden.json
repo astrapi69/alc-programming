@@ -1,0 +1,381 @@
+{
+  "id": "07-structs-und-methoden",
+  "title": "Structs und Methoden",
+  "description": "Eigene Typen mit benannten Feldern, und Methoden, die lesen, ändern oder einen neuen Wert anlegen. Alle Übungen arbeiten an einem kleinen Konto.",
+  "target_language": "de",
+  "source_language": "de",
+  "domain": "programming",
+  "estimated_minutes": 16,
+  "requires_extensions": [
+    "ext:al-reading-comprehension@1",
+    "ext:al-parsons@1",
+    "ext:al-error-correction@1",
+    "ext:al-categorization@1"
+  ],
+  "cards": [
+    {
+      "id": "struct",
+      "stable_id": "card-myacsirf03yd1",
+      "front": "struct",
+      "back": "Fasst benannte Felder zu einem eigenen Typ zusammen. Ein Wert entsteht mit Typname { feld: wert, ... }, und jedes Feld muss dabei einen Wert bekommen.",
+      "notes": "Auf ein Feld greift man mit einem Punkt zu: konto.stand.",
+      "media_type": "text",
+      "difficulty": 2,
+      "tags": [
+        "rust",
+        "structs"
+      ]
+    },
+    {
+      "id": "self-arten",
+      "stable_id": "card-myacsirf03z1w",
+      "front": "&self, &mut self, self",
+      "back": "Der erste Parameter einer Methode sagt, was sie mit dem Wert darf: &self liest, &mut self ändert, self übernimmt den Besitz und verbraucht den Wert.",
+      "notes": "Es sind dieselben drei Arten wie bei jedem Parameter: geteilt ausleihen, exklusiv ausleihen, besitzen.",
+      "media_type": "text",
+      "difficulty": 3,
+      "tags": [
+        "rust",
+        "structs",
+        "methoden"
+      ]
+    },
+    {
+      "id": "assoziierte-funktion",
+      "stable_id": "card-myacsirf040n0",
+      "front": "Assoziierte Funktion",
+      "back": "Eine Funktion im impl-Block ohne self gehört zum Typ, nicht zu einem einzelnen Wert. Aufgerufen wird sie mit Typ::name(...). Oft legt sie einen neuen Wert an.",
+      "notes": "String::from ist eine solche Funktion.",
+      "media_type": "text",
+      "difficulty": 2,
+      "tags": [
+        "rust",
+        "structs",
+        "methoden"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "type": "theory",
+      "title": "Eigene Typen mit Feldern und Methoden",
+      "body": "# struct\n\nEin `struct` fasst zusammen, was zusammengehört, und gibt jedem Teil einen Namen: ein Konto hat einen Inhaber und einen Stand. Angelegt wird ein Wert mit dem Typnamen und allen Feldern in geschweiften Klammern, gelesen wird ein Feld mit einem Punkt: `konto.stand`.\n\n# impl\n\nWas man mit dem Typ tun kann, steht in einem `impl`-Block.\n\nEine **Methode** hat als ersten Parameter `self`, den Wert, an dem sie aufgerufen wird:\n\n- `&self` - die Methode liest nur,\n- `&mut self` - die Methode ändert den Wert.\n\nAufgerufen wird sie mit einem Punkt: `konto.einzahlen(250)`.\n\nEine Funktion **ohne** `self` gehört zum Typ selbst und heißt assoziierte Funktion. Sie wird mit zwei Doppelpunkten aufgerufen: `Konto::neu(\"Ada\")`."
+    },
+    {
+      "id": "artefakt",
+      "type": "theory",
+      "title": "Das Programm, an dem diese Lektion arbeitet",
+      "body": "# Das Artefakt\n\nAlle Übungen dieser Lektion beziehen sich auf dieses Programm. Lies es einmal ganz.\n\n```rust\n#[derive(Debug)]\nstruct Konto {\n    inhaber: String,\n    stand: i64,\n}\n\nimpl Konto {\n    fn neu(inhaber: &str) -> Konto {\n        Konto {\n            inhaber: String::from(inhaber),\n            stand: 0,\n        }\n    }\n\n    fn einzahlen(&mut self, betrag: i64) {\n        self.stand += betrag;\n    }\n\n    fn ist_leer(&self) -> bool {\n        self.stand == 0\n    }\n}\n\nfn main() {\n    let mut konto = Konto::neu(\"Ada\");\n    println!(\"Leer: {}\", konto.ist_leer());\n\n    konto.einzahlen(250);\n    konto.einzahlen(50);\n    println!(\"{}: {}\", konto.inhaber, konto.stand);\n    println!(\"{konto:?}\");\n}\n```\n\nSeine Ausgabe:\n\n```text\nLeer: true\nAda: 300\nKonto { inhaber: \"Ada\", stand: 300 }\n```\n\n`Konto::neu` legt ein Konto mit dem Stand 0 an. Der Parameter ist ein `&str`, das Feld ein `String`: das Konto soll seinen Inhaber besitzen, also macht `String::from` aus dem geliehenen Text einen eigenen. In der zweiten `println!`-Zeile stehen die Felder hinter dem Text und nicht in den geschweiften Klammern, denn dort ist nur ein einfacher Name erlaubt, kein Ausdruck mit Punkt."
+    },
+    {
+      "id": "vertiefung",
+      "type": "theory",
+      "title": "Ausgeben, ändern, verbrauchen",
+      "body": "# Debug und Display\n\n`#[derive(Debug)]` über dem `struct` lässt den Compiler die Ausgabe für `{:?}` erzeugen. Für die gewöhnlichen Klammern `{}` gibt es nichts Vergleichbares: wie ein Konto für Menschen lesbar aussieht, kann nur das Programm selbst festlegen.\n\n```rust\n#[derive(Debug)]\nstruct Konto {\n    stand: i64,\n}\n\nfn main() {\n    let konto = Konto { stand: 300 };\n    println!(\"{konto}\");\n}\n```\n\nDer Compiler lehnt die Zeile mit `println!` ab: `Konto` doesn't implement `std::fmt::Display`.\n\n# mut gilt für den ganzen Wert\n\n`einzahlen` verlangt `&mut self`. Das geht nur an einem Wert, der mit `let mut` angelegt ist; einzelne Felder lassen sich nicht veränderlich machen.\n\n# self ohne &\n\nStünde bei `ist_leer` nur `self`, übernähme die Methode den Besitz des Kontos. Nach dem ersten Aufruf wäre `konto` verschoben und nicht mehr benutzbar, genau wie nach einem Move in Lektion 4."
+    },
+    {
+      "id": "ex-programm-lesen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Das Programm lesen",
+      "exercise": {
+        "id": "ex-programm-lesen",
+        "stable_id": "ex-myacsirf0414y",
+        "type": "ext:al-reading-comprehension",
+        "prompt": "Beantworte drei Fragen zu diesem Programm.",
+        "card_ids": [
+          "struct"
+        ],
+        "ext_payload": {
+          "passage": "#[derive(Debug)]\nstruct Konto {\n    inhaber: String,\n    stand: i64,\n}\n\nimpl Konto {\n    fn neu(inhaber: &str) -> Konto {\n        Konto {\n            inhaber: String::from(inhaber),\n            stand: 0,\n        }\n    }\n\n    fn einzahlen(&mut self, betrag: i64) {\n        self.stand += betrag;\n    }\n\n    fn ist_leer(&self) -> bool {\n        self.stand == 0\n    }\n}\n\nfn main() {\n    let mut konto = Konto::neu(\"Ada\");\n    println!(\"Leer: {}\", konto.ist_leer());\n\n    konto.einzahlen(250);\n    konto.einzahlen(50);\n    println!(\"{}: {}\", konto.inhaber, konto.stand);\n    println!(\"{konto:?}\");\n}",
+          "questions": [
+            {
+              "prompt": "Welchen Stand hat das Konto direkt nach Konto::neu(\"Ada\")?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "0",
+                  "correct": true
+                },
+                {
+                  "text": "250"
+                },
+                {
+                  "text": "300"
+                },
+                {
+                  "text": "Keinen, das Feld ist noch nicht belegt"
+                }
+              ]
+            },
+            {
+              "prompt": "Warum muss konto in main mit let mut angelegt sein?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "Weil einzahlen &mut self verlangt, und das geht nur an einem veränderlichen Wert",
+                  "correct": true
+                },
+                {
+                  "text": "Weil jede Variable, die ein struct hält, mut braucht"
+                },
+                {
+                  "text": "Weil ist_leer den Stand verändert"
+                },
+                {
+                  "text": "Weil Konto::neu einen veränderlichen Wert zurückgibt"
+                }
+              ]
+            },
+            {
+              "prompt": "Was gibt die zweite println!-Zeile aus?",
+              "type": "free_text",
+              "accept": [
+                "Ada: 300",
+                "Ada:300"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-main-ordnen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Anlegen, prüfen, einzahlen",
+      "exercise": {
+        "id": "ex-main-ordnen",
+        "stable_id": "ex-myacsirf042p2",
+        "type": "ext:al-parsons",
+        "prompt": "Bringe die Zeilen in die richtige Reihenfolge und Einrückung. Das Programm soll erst Leer: true und dann Ada: 250 ausgeben.",
+        "card_ids": [
+          "assoziierte-funktion"
+        ],
+        "ext_payload": {
+          "language": "rust",
+          "lines": [
+            {
+              "code": "fn main() {",
+              "indent": 0
+            },
+            {
+              "code": "let mut konto = Konto::neu(\"Ada\");",
+              "indent": 1
+            },
+            {
+              "code": "println!(\"Leer: {}\", konto.ist_leer());",
+              "indent": 1
+            },
+            {
+              "code": "konto.einzahlen(250);",
+              "indent": 1
+            },
+            {
+              "code": "println!(\"{}: {}\", konto.inhaber, konto.stand);",
+              "indent": 1
+            },
+            {
+              "code": "}",
+              "indent": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-self-ohne-und",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "Nur lesen",
+      "exercise": {
+        "id": "ex-self-ohne-und",
+        "stable_id": "ex-myacsirf043dr",
+        "type": "ext:al-error-correction",
+        "prompt": "Mit dieser Zeile wäre konto nach dem ersten Aufruf von ist_leer verbraucht. Markiere die falsche Marke und schreibe sie so, dass die Methode den Wert nur ausleiht.",
+        "card_ids": [
+          "self-arten"
+        ],
+        "ext_payload": {
+          "tokens": [
+            "fn",
+            "ist_leer(self)",
+            "->",
+            "bool",
+            "{"
+          ],
+          "error_index": 1,
+          "accept": [
+            "ist_leer(&self)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-konto-ohne-mut",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "einzahlen ohne mut",
+      "exercise": {
+        "id": "ex-konto-ohne-mut",
+        "stable_id": "ex-myacsirf044z8",
+        "type": "multiple_choice",
+        "prompt": "Was meldet der Compiler, wenn konto ohne mut angelegt ist und danach konto.einzahlen(250) aufgerufen wird?",
+        "card_ids": [
+          "self-arten"
+        ],
+        "options": [
+          {
+            "text": "Einen Fehler: konto lässt sich nicht veränderlich ausleihen, weil es nicht als mut deklariert ist",
+            "correct": true, "stable_id": "opt-myacsirf0455m"
+          },
+          {
+            "text": "Nichts, eine Methode darf ihren Wert immer ändern", "stable_id": "opt-myacsirf046qr"
+          },
+          {
+            "text": "Eine Warnung, und der Stand bleibt bei 0", "stable_id": "opt-myacsirf047so"
+          },
+          {
+            "text": "Einen Fehler in der Methode einzahlen selbst", "stable_id": "opt-myacsirf048yh"
+          }
+        ],
+        "explanation": "konto.einzahlen(250) leiht konto exklusiv aus, denn die Methode hat &mut self. Eine exklusive Referenz gibt es nur auf einen Wert, der mit let mut angelegt ist. Der Fehler steht am Aufruf, die Methode selbst ist in Ordnung."
+      }
+    },
+    {
+      "id": "ex-erster-parameter",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Der erste Parameter",
+      "exercise": {
+        "id": "ex-erster-parameter",
+        "stable_id": "ex-myacsirf0497n",
+        "type": "cloze",
+        "prompt": "Ergänze den ersten Parameter, mit dem einzahlen den Stand ändern darf.",
+        "card_ids": [
+          "self-arten"
+        ],
+        "cloze_mode": "type",
+        "sentence": "fn einzahlen(___, betrag: i64) {",
+        "blanks": [
+          {
+            "accept": [
+              "&mut self"
+            ], "stable_id": "blank-myacsirf04apd"
+          }
+        ],
+        "hint": "Die Methode leiht den Wert exklusiv aus."
+      }
+    },
+    {
+      "id": "ex-teile-zuordnen",
+      "type": "exercise",
+      "theory_ref": "intro",
+      "title": "Was die Stücke sind",
+      "exercise": {
+        "id": "ex-teile-zuordnen",
+        "stable_id": "ex-myacsirf04bdj",
+        "type": "matching",
+        "prompt": "Ordne jedem Stück aus dem Programm zu, was es ist.",
+        "card_ids": [
+          "struct",
+          "assoziierte-funktion"
+        ],
+        "pairs": [
+          {
+            "left": "Konto::neu(\"Ada\")",
+            "right": "assoziierte Funktion, über den Typ aufgerufen", "stable_id": "pair-myacsirf04cc0"
+          },
+          {
+            "left": "konto.einzahlen(250)",
+            "right": "Methode, die den Wert ändert", "stable_id": "pair-myacsirf04d20"
+          },
+          {
+            "left": "konto.ist_leer()",
+            "right": "Methode, die nur liest", "stable_id": "pair-myacsirf04elz"
+          },
+          {
+            "left": "konto.stand",
+            "right": "Zugriff auf ein Feld", "stable_id": "pair-myacsirf04fy3"
+          },
+          {
+            "left": "#[derive(Debug)]",
+            "right": "erlaubt die Ausgabe mit {:?}", "stable_id": "pair-myacsirf04gux"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ex-welches-self",
+      "type": "exercise",
+      "theory_ref": "intro",
+      "title": "Welches self passt",
+      "exercise": {
+        "id": "ex-welches-self",
+        "stable_id": "ex-myacsirf04h1t",
+        "type": "ext:al-categorization",
+        "prompt": "Ein Konto soll weitere Fähigkeiten bekommen. Ordne jede dem ersten Parameter zu, den sie braucht.",
+        "card_ids": [
+          "self-arten",
+          "assoziierte-funktion"
+        ],
+        "ext_payload": {
+          "categories": [
+            {
+              "name": "&self",
+              "items": [
+                "den Stand lesen",
+                "prüfen, ob der Stand über 1000 liegt"
+              ]
+            },
+            {
+              "name": "&mut self",
+              "items": [
+                "einen Betrag abheben",
+                "den Inhaber umbenennen"
+              ]
+            },
+            {
+              "name": "kein self",
+              "items": [
+                "ein Konto mit Startguthaben anlegen"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-ohne-debug-klammern",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "Gewöhnliche Klammern",
+      "exercise": {
+        "id": "ex-ohne-debug-klammern",
+        "stable_id": "ex-myacsirf04i61",
+        "type": "multiple_choice",
+        "prompt": "Was geschieht, wenn die letzte Zeile println!(\"{konto}\"); lautet, ohne :? in den Klammern?",
+        "card_ids": [
+          "struct"
+        ],
+        "options": [
+          {
+            "text": "Der Compiler lehnt sie ab: für Konto ist nicht festgelegt, wie es für Menschen lesbar ausgegeben wird",
+            "correct": true, "stable_id": "opt-myacsirf04j5j"
+          },
+          {
+            "text": "Die Ausgabe ist dieselbe wie mit :?", "stable_id": "opt-myacsirf04kei"
+          },
+          {
+            "text": "Es wird nur der Typname Konto ausgegeben", "stable_id": "opt-myacsirf04l7u"
+          },
+          {
+            "text": "Es wird eine leere Zeile ausgegeben", "stable_id": "opt-myacsirf04m4i"
+          }
+        ],
+        "explanation": "derive(Debug) erzeugt nur die Ausgabe für {:?}. Die gewöhnlichen Klammern verlangen Display, und das erzeugt der Compiler nicht von selbst. Er meldet, dass Konto Display nicht implementiert."
+      }
+    }
+  ]
+}

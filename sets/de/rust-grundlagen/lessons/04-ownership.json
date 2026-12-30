@@ -1,0 +1,361 @@
+{
+  "id": "04-ownership",
+  "title": "Ownership: wem ein Wert gehört",
+  "description": "Jeder Wert hat genau einen Besitzer. Was das für Zuweisungen, Funktionsaufrufe und das Ende eines Blocks heißt, zeigt ein Programm, das einen Text weiterreicht.",
+  "target_language": "de",
+  "source_language": "de",
+  "domain": "programming",
+  "estimated_minutes": 15,
+  "requires_extensions": [
+    "ext:al-reading-comprehension@1",
+    "ext:al-parsons@1",
+    "ext:al-error-correction@1",
+    "ext:al-categorization@1",
+    "ext:al-ordering@1"
+  ],
+  "cards": [
+    {
+      "id": "move",
+      "stable_id": "card-myacsird022uw",
+      "front": "Move: der Besitz wandert",
+      "back": "Wird ein String einem anderen Namen zugewiesen oder an eine Funktion übergeben, wechselt der Besitzer. Der alte Name ist danach ungültig.",
+      "notes": "Kopiert wird dabei nichts. Es gibt weiter nur den einen Text, er gehört jetzt jemand anderem.",
+      "media_type": "text",
+      "difficulty": 3,
+      "tags": [
+        "rust",
+        "ownership"
+      ]
+    },
+    {
+      "id": "copy-typen",
+      "stable_id": "card-myacsird023rd",
+      "front": "Copy: einfache Werte werden kopiert",
+      "back": "Ganze Zahlen, Kommazahlen, bool und char werden bei einer Zuweisung kopiert. Beide Namen bleiben gültig.",
+      "notes": "Diese Werte haben eine feste, kleine Größe und besitzen keinen weiteren Speicher.",
+      "media_type": "text",
+      "difficulty": 2,
+      "tags": [
+        "rust",
+        "ownership"
+      ]
+    },
+    {
+      "id": "clone",
+      "stable_id": "card-myacsird024wp",
+      "front": "clone()",
+      "back": "Legt eine vollständige zweite Kopie eines Werts an, mit eigenem Speicher. Original und Kopie haben danach je einen Besitzer.",
+      "code_snippet": "let a = String::from(\"Tee\");\nlet b = a.clone();\nprintln!(\"{a} {b}\");",
+      "code_language": "rust",
+      "expected_output": "Tee Tee",
+      "media_type": "code",
+      "difficulty": 2,
+      "tags": [
+        "rust",
+        "ownership"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "type": "theory",
+      "title": "Jeder Wert hat genau einen Besitzer",
+      "body": "# Ownership\n\nRust räumt Speicher ohne Garbage Collector auf und ohne dass man ihn von Hand freigibt. Dafür gelten drei Regeln:\n\n1. Jeder Wert hat einen **Besitzer**, die Variable, an die er gebunden ist.\n2. Es gibt zu jeder Zeit **genau einen** Besitzer.\n3. Verlässt der Besitzer seinen Gültigkeitsbereich, wird der Wert **freigegeben**.\n\nEin `String` verwaltet Text, dessen Speicher zur Laufzeit angefordert wird. Weist man ihn einem zweiten Namen zu, kopiert Rust den Text nicht. Der Besitz **wandert** zum neuen Namen, und der alte ist ab da ungültig. Das heißt **Move**.\n\nWer wirklich zwei Texte will, ruft `clone()` auf. Dann gibt es zwei Werte mit je einem Besitzer."
+    },
+    {
+      "id": "artefakt",
+      "type": "theory",
+      "title": "Das Programm, an dem diese Lektion arbeitet",
+      "body": "# Das Artefakt\n\nAlle Übungen dieser Lektion beziehen sich auf dieses Programm. Lies es einmal ganz.\n\n```rust\nfn drucke(text: String) {\n    println!(\"Gedruckt: {text}\");\n}\n\nfn main() {\n    let titel = String::from(\"Bericht\");\n    let kopie = titel.clone();\n    let neuer_besitzer = titel;\n    println!(\"{neuer_besitzer} und {kopie}\");\n\n    let seiten = 12;\n    let seiten_kopie = seiten;\n    println!(\"{seiten} und {seiten_kopie}\");\n\n    drucke(kopie);\n\n    {\n        let notiz = String::from(\"Entwurf\");\n        println!(\"Im Block: {notiz}\");\n    }\n    println!(\"Block verlassen\");\n}\n```\n\nSeine Ausgabe:\n\n```text\nBericht und Bericht\n12 und 12\nGedruckt: Bericht\nIm Block: Entwurf\nBlock verlassen\n```\n\nVerfolge den Text `\"Bericht\"`: `titel` legt ihn an, `kopie` bekommt mit `clone()` einen eigenen, und `neuer_besitzer` übernimmt den ersten. Die Kopie wandert später in die Funktion `drucke`. Der Text `\"Entwurf\"` lebt nur im inneren Block: an dessen schließender Klammer gibt Rust ihn frei."
+    },
+    {
+      "id": "vertiefung",
+      "type": "theory",
+      "title": "Was nach einem Move nicht mehr geht",
+      "body": "# Der alte Name ist ungültig\n\nNach `let neuer_besitzer = titel;` darf `titel` nicht mehr benutzt werden:\n\n```rust\nfn main() {\n    let titel = String::from(\"Bericht\");\n    let neuer_besitzer = titel;\n    println!(\"{titel}\");\n    println!(\"{neuer_besitzer}\");\n}\n```\n\nDer Compiler meldet:\n\n```text\nerror[E0382]: borrow of moved value: `titel`\n```\n\nDarunter zeigt er zwei Stellen: wo der Wert verschoben wurde (`value moved here`) und wo er danach noch benutzt wird (`value borrowed here after move`). Der Fehler fällt beim Übersetzen auf, nicht erst beim Lauf.\n\n# Auch ein Funktionsaufruf verschiebt\n\n`drucke(kopie)` übergibt den String an den Parameter `text`. Der Besitz liegt jetzt bei der Funktion; endet sie, wird der Text freigegeben. In `main` ist `kopie` danach ungültig.\n\n# Warum Zahlen anders sind\n\n`let seiten_kopie = seiten;` macht `seiten` nicht ungültig. Eine Zahl hat eine feste, kleine Größe, sie zu kopieren kostet nichts. Solche Typen heißen **Copy**: ganze Zahlen, Kommazahlen, `bool` und `char`."
+    },
+    {
+      "id": "ex-programm-lesen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Das Programm lesen",
+      "exercise": {
+        "id": "ex-programm-lesen",
+        "stable_id": "ex-myacsird025jl",
+        "type": "ext:al-reading-comprehension",
+        "prompt": "Beantworte drei Fragen zu diesem Programm.",
+        "card_ids": [
+          "move"
+        ],
+        "ext_payload": {
+          "passage": "fn drucke(text: String) {\n    println!(\"Gedruckt: {text}\");\n}\n\nfn main() {\n    let titel = String::from(\"Bericht\");\n    let kopie = titel.clone();\n    let neuer_besitzer = titel;\n    println!(\"{neuer_besitzer} und {kopie}\");\n\n    let seiten = 12;\n    let seiten_kopie = seiten;\n    println!(\"{seiten} und {seiten_kopie}\");\n\n    drucke(kopie);\n\n    {\n        let notiz = String::from(\"Entwurf\");\n        println!(\"Im Block: {notiz}\");\n    }\n    println!(\"Block verlassen\");\n}",
+          "questions": [
+            {
+              "prompt": "Welche Variable besitzt den zuerst angelegten Text, wenn die erste println!-Zeile läuft?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "neuer_besitzer",
+                  "correct": true
+                },
+                {
+                  "text": "titel"
+                },
+                {
+                  "text": "kopie"
+                },
+                {
+                  "text": "titel und neuer_besitzer gemeinsam"
+                }
+              ]
+            },
+            {
+              "prompt": "Wann wird der Speicher von notiz freigegeben?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "An der schließenden Klammer des inneren Blocks",
+                  "correct": true
+                },
+                {
+                  "text": "Am Ende von main"
+                },
+                {
+                  "text": "Sofort nach der Zeile mit let"
+                },
+                {
+                  "text": "Gar nicht, das übernimmt das Betriebssystem beim Beenden"
+                }
+              ]
+            },
+            {
+              "prompt": "Welche Variable aus main ist nach dem Aufruf von drucke nicht mehr gültig?",
+              "type": "free_text",
+              "accept": [
+                "kopie",
+                "die Variable kopie"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-erst-klonen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Erst klonen, dann verschieben",
+      "exercise": {
+        "id": "ex-erst-klonen",
+        "stable_id": "ex-myacsird0266c",
+        "type": "ext:al-parsons",
+        "prompt": "Bringe die Zeilen in die richtige Reihenfolge und Einrückung. Das Programm soll übersetzen und Bericht und Bericht ausgeben.",
+        "card_ids": [
+          "clone"
+        ],
+        "ext_payload": {
+          "language": "rust",
+          "lines": [
+            {
+              "code": "fn main() {",
+              "indent": 0
+            },
+            {
+              "code": "let titel = String::from(\"Bericht\");",
+              "indent": 1
+            },
+            {
+              "code": "let kopie = titel.clone();",
+              "indent": 1
+            },
+            {
+              "code": "let neuer_besitzer = titel;",
+              "indent": 1
+            },
+            {
+              "code": "println!(\"{neuer_besitzer} und {kopie}\");",
+              "indent": 1
+            },
+            {
+              "code": "}",
+              "indent": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-clone",
+      "type": "exercise",
+      "theory_ref": "intro",
+      "title": "Die Kopie anlegen",
+      "exercise": {
+        "id": "ex-clone",
+        "stable_id": "ex-myacsird027eh",
+        "type": "ext:al-error-correction",
+        "prompt": "Diese Zeile soll eine zweite, eigene Kopie des Texts anlegen. Die Methode heißt anders. Markiere die falsche Marke und schreibe sie richtig.",
+        "card_ids": [
+          "clone"
+        ],
+        "ext_payload": {
+          "tokens": [
+            "let",
+            "kopie",
+            "=",
+            "titel.copy();"
+          ],
+          "error_index": 3,
+          "accept": [
+            "titel.clone();",
+            "titel.clone()"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-nach-move",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "titel nach dem Move",
+      "exercise": {
+        "id": "ex-nach-move",
+        "stable_id": "ex-myacsird028xn",
+        "type": "multiple_choice",
+        "prompt": "Was meldet der Compiler, wenn nach let neuer_besitzer = titel; noch die Zeile println!(\"{titel}\"); steht?",
+        "card_ids": [
+          "move"
+        ],
+        "options": [
+          {
+            "text": "Einen Fehler: der Wert wurde verschoben, titel ist nicht mehr gültig",
+            "correct": true, "stable_id": "opt-myacsird02937"
+          },
+          {
+            "text": "Nichts, beide Namen stehen für denselben Text", "stable_id": "opt-myacsird02aed"
+          },
+          {
+            "text": "Eine Warnung, und die Zeile gibt einen leeren Text aus", "stable_id": "opt-myacsird02b1y"
+          },
+          {
+            "text": "Nichts, der Fehler zeigt sich erst beim Lauf des Programms", "stable_id": "opt-myacsird02cug"
+          }
+        ],
+        "explanation": "Mit der Zuweisung ist der Besitz zu neuer_besitzer gewandert. Der Compiler meldet borrow of moved value und nennt beide Stellen: die Zuweisung und die spätere Benutzung."
+      }
+    },
+    {
+      "id": "ex-string-from",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Einen String anlegen",
+      "exercise": {
+        "id": "ex-string-from",
+        "stable_id": "ex-myacsird02dl3",
+        "type": "cloze",
+        "prompt": "Ergänze die Funktion, die aus dem Text in Anführungszeichen einen String macht.",
+        "card_ids": [
+          "move"
+        ],
+        "cloze_mode": "type",
+        "sentence": "let titel = String::___(\"Bericht\");",
+        "blanks": [
+          {
+            "accept": [
+              "from"
+            ], "stable_id": "blank-myacsird02e70"
+          }
+        ],
+        "hint": "Das englische Wort für aus oder von."
+      }
+    },
+    {
+      "id": "ex-am-ende-noch-da",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Was am Ende noch gilt",
+      "exercise": {
+        "id": "ex-am-ende-noch-da",
+        "stable_id": "ex-myacsird02fh5",
+        "type": "ext:al-categorization",
+        "prompt": "Die letzte Zeile von main läuft gerade. Ordne jeden Namen danach ein, ob er an dieser Stelle noch benutzt werden dürfte.",
+        "card_ids": [
+          "move",
+          "copy-typen"
+        ],
+        "ext_payload": {
+          "categories": [
+            {
+              "name": "noch gültig",
+              "items": [
+                "neuer_besitzer",
+                "seiten",
+                "seiten_kopie"
+              ]
+            },
+            {
+              "name": "nicht mehr gültig",
+              "items": [
+                "titel",
+                "kopie",
+                "notiz"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-aufruf-verfolgen",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "Der Weg in die Funktion",
+      "exercise": {
+        "id": "ex-aufruf-verfolgen",
+        "stable_id": "ex-myacsird02gkm",
+        "type": "ext:al-ordering",
+        "prompt": "Bringe in die richtige Reihenfolge, was der Aufruf drucke(kopie) auslöst.",
+        "ext_payload": {
+          "items": [
+            "Der Besitz des Texts wandert von kopie zum Parameter text",
+            "drucke gibt die Zeile Gedruckt: Bericht aus",
+            "drucke endet, text verlässt seinen Gültigkeitsbereich",
+            "Der Speicher des Texts wird freigegeben",
+            "main läuft weiter, kopie ist dort ungültig"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-zahl-bleibt",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "Zahl gegen String",
+      "exercise": {
+        "id": "ex-zahl-bleibt",
+        "stable_id": "ex-myacsird02h4f",
+        "type": "multiple_choice",
+        "prompt": "Warum bleibt seiten nach let seiten_kopie = seiten; gültig, titel nach let neuer_besitzer = titel; aber nicht?",
+        "card_ids": [
+          "copy-typen"
+        ],
+        "options": [
+          {
+            "text": "Eine ganze Zahl wird kopiert; ein String wird verschoben, weil er Speicher besitzt, den es nur einmal gibt",
+            "correct": true, "stable_id": "opt-myacsird02ik8"
+          },
+          {
+            "text": "Weil seiten ein kürzerer Name ist als titel", "stable_id": "opt-myacsird02jk0"
+          },
+          {
+            "text": "Weil ein mit String::from angelegter Wert nur ein einziges Mal gelesen werden darf", "stable_id": "opt-myacsird02kjs"
+          },
+          {
+            "text": "Weil Zahlen global sind und Strings lokal", "stable_id": "opt-myacsird02lua"
+          }
+        ],
+        "explanation": "Ganze Zahlen gehören zu den Copy-Typen: die Zuweisung legt eine zweite, unabhängige Zahl an. Ein String würde bei einer stillen Kopie zwei Besitzer desselben Speichers bekommen. Deshalb wandert der Besitz, und wer zwei Texte braucht, schreibt clone()."
+      }
+    }
+  ]
+}

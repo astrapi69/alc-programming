@@ -1,0 +1,382 @@
+{
+  "id": "02-datentypen-und-funktionen",
+  "title": "Datentypen und Funktionen",
+  "description": "Zahlen, bool und char, dazu Tupel und Array, und Funktionen mit Parametern und Rückgabewert. Alle Übungen arbeiten an einem Programm, das einen Einkauf berechnet.",
+  "target_language": "de",
+  "source_language": "de",
+  "domain": "programming",
+  "estimated_minutes": 15,
+  "requires_extensions": [
+    "ext:al-reading-comprehension@1",
+    "ext:al-parsons@1",
+    "ext:al-error-correction@1",
+    "ext:al-categorization@1"
+  ],
+  "cards": [
+    {
+      "id": "tupel",
+      "stable_id": "card-myacsirb00ptv",
+      "front": "Tupel",
+      "back": "Eine feste Zahl von Werten, deren Typen verschieden sein dürfen. Zerlegt wird es mit let (a, b) = t; ein einzelner Wert ist über t.0, t.1 und so weiter erreichbar.",
+      "notes": "Der Typ eines Tupels zählt die Typen seiner Werte auf, etwa (&str, u32, f64).",
+      "media_type": "text",
+      "difficulty": 2,
+      "tags": [
+        "rust",
+        "datentypen"
+      ]
+    },
+    {
+      "id": "array",
+      "stable_id": "card-myacsirb00q04",
+      "front": "Array [T; N]",
+      "back": "Eine feste Zahl N von Werten desselben Typs T. Der Index beginnt bei 0, len() liefert die Anzahl.",
+      "notes": "Die Länge gehört zum Typ: [u32; 3] und [u32; 4] sind verschiedene Typen.",
+      "media_type": "text",
+      "difficulty": 2,
+      "tags": [
+        "rust",
+        "datentypen"
+      ]
+    },
+    {
+      "id": "letzter-ausdruck",
+      "stable_id": "card-myacsirb00r6x",
+      "front": "Rückgabewert einer Funktion",
+      "back": "Der letzte Ausdruck im Funktionsrumpf, ohne Semikolon geschrieben, ist der Rückgabewert. Der Typ steht hinter dem Pfeil ->.",
+      "notes": "Mit Semikolon wird aus dem Ausdruck eine Anweisung, und die liefert keinen Wert.",
+      "media_type": "text",
+      "difficulty": 3,
+      "tags": [
+        "rust",
+        "funktionen"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "type": "theory",
+      "title": "Typen und Funktionen",
+      "body": "# Typen\n\nJeder Wert in Rust hat einen Typ, den der Compiler beim Übersetzen kennt. Oft erkennt er ihn selbst; ausschreiben lässt er sich hinter einem Doppelpunkt: `let teuer: bool = true;`.\n\nDie einfachen Typen dieser Lektion:\n\n- `u32` - eine ganze Zahl ohne Vorzeichen. Ohne Angabe nimmt Rust für ganze Zahlen `i32`.\n- `f64` - eine Kommazahl.\n- `bool` - `true` oder `false`.\n- `char` - ein einzelnes Zeichen, in einfachen Anführungszeichen: `'T'`.\n\nZwei Typen fassen mehrere Werte zusammen. Ein **Tupel** hat eine feste Zahl von Werten, deren Typen verschieden sein dürfen. Ein **Array** hat eine feste Zahl von Werten **desselben** Typs; `[u32; 3]` heißt: drei Werte vom Typ `u32`.\n\n# Funktionen\n\nEine Funktion beginnt mit `fn`. Jeder Parameter braucht seinen Typ, und hinter dem Pfeil `->` steht der Typ des Rückgabewerts. Zurückgegeben wird der **letzte Ausdruck** im Rumpf, wenn hinter ihm kein Semikolon steht."
+    },
+    {
+      "id": "artefakt",
+      "type": "theory",
+      "title": "Das Programm, an dem diese Lektion arbeitet",
+      "body": "# Das Artefakt\n\nAlle Übungen dieser Lektion beziehen sich auf dieses Programm. Lies es einmal ganz.\n\n```rust\nfn gesamtpreis(anzahl: u32, einzelpreis: f64) -> f64 {\n    anzahl as f64 * einzelpreis\n}\n\nfn main() {\n    let artikel: (&str, u32, f64) = (\"Tee\", 3, 2.5);\n    let (name, anzahl, einzelpreis) = artikel;\n    let preis = gesamtpreis(anzahl, einzelpreis);\n    println!(\"{anzahl} x {name}: {preis} Euro\");\n\n    let wochen: [u32; 3] = [4, 7, 5];\n    let erste = wochen[0];\n    let erfasst = wochen.len();\n    println!(\"Woche 1: {erste}, erfasst: {erfasst}\");\n\n    let teuer: bool = preis > 5.0;\n    let marke: char = 'T';\n    println!(\"Teuer: {teuer}, Marke: {marke}\");\n}\n```\n\nSeine Ausgabe:\n\n```text\n3 x Tee: 7.5 Euro\nWoche 1: 4, erfasst: 3\nTeuer: true, Marke: T\n```\n\nDie Zeile `let (name, anzahl, einzelpreis) = artikel;` zerlegt das Tupel in drei Variablen. Einzeln sind seine Werte auch über `artikel.0`, `artikel.1` und `artikel.2` erreichbar. `wochen.len()` liefert die Zahl der Elemente als `usize`, den Typ, mit dem Rust Längen und Indizes zählt."
+    },
+    {
+      "id": "vertiefung",
+      "type": "theory",
+      "title": "Ausdruck oder Anweisung, und kein stilles Umwandeln",
+      "body": "# Das Semikolon entscheidet\n\n`anzahl as f64 * einzelpreis` ist ein **Ausdruck**: er hat einen Wert. Mit einem Semikolon dahinter wird daraus eine **Anweisung**, und die hat keinen. Die Funktion gäbe dann den leeren Wert `()` zurück, obwohl sie `f64` verspricht:\n\n```rust\nfn gesamtpreis(anzahl: u32, einzelpreis: f64) -> f64 {\n    anzahl as f64 * einzelpreis;\n}\n\nfn main() {\n    let preis = gesamtpreis(3, 2.5);\n    println!(\"{preis} Euro\");\n}\n```\n\nDer Compiler lehnt das mit `mismatched types` ab und schlägt vor, das Semikolon zu entfernen.\n\n# Zahlen werden nicht von selbst umgewandelt\n\n`anzahl` ist ein `u32`, `einzelpreis` ein `f64`. Rust rechnet nicht mit gemischten Zahlentypen: `anzahl * einzelpreis` ist ein Fehler. Deshalb steht dort `anzahl as f64`. Das Wort `as` wandelt den Wert ausdrücklich um.\n\n# Der Index wird geprüft\n\nEin Index außerhalb des Arrays ist ein Fehler. Steht er fest im Programm, wie `wochen[3]` bei drei Elementen, meldet ihn schon der Compiler. Wird er erst beim Lauf berechnet, bricht das Programm an dieser Stelle ab, statt fremden Speicher zu lesen."
+    },
+    {
+      "id": "ex-programm-lesen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Das Programm lesen",
+      "exercise": {
+        "id": "ex-programm-lesen",
+        "stable_id": "ex-myacsirb00s4g",
+        "type": "ext:al-reading-comprehension",
+        "prompt": "Beantworte drei Fragen zu diesem Programm.",
+        "ext_payload": {
+          "passage": "fn gesamtpreis(anzahl: u32, einzelpreis: f64) -> f64 {\n    anzahl as f64 * einzelpreis\n}\n\nfn main() {\n    let artikel: (&str, u32, f64) = (\"Tee\", 3, 2.5);\n    let (name, anzahl, einzelpreis) = artikel;\n    let preis = gesamtpreis(anzahl, einzelpreis);\n    println!(\"{anzahl} x {name}: {preis} Euro\");\n\n    let wochen: [u32; 3] = [4, 7, 5];\n    let erste = wochen[0];\n    let erfasst = wochen.len();\n    println!(\"Woche 1: {erste}, erfasst: {erfasst}\");\n\n    let teuer: bool = preis > 5.0;\n    let marke: char = 'T';\n    println!(\"Teuer: {teuer}, Marke: {marke}\");\n}",
+          "questions": [
+            {
+              "prompt": "Was gibt die erste println!-Zeile aus?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "3 x Tee: 7.5 Euro",
+                  "correct": true
+                },
+                {
+                  "text": "3 x Tee: 7 Euro"
+                },
+                {
+                  "text": "Tee x 3: 7.5 Euro"
+                },
+                {
+                  "text": "3 x Tee: 2.5 Euro"
+                }
+              ]
+            },
+            {
+              "prompt": "Welchen Wert hat wochen[2]?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "5",
+                  "correct": true
+                },
+                {
+                  "text": "7"
+                },
+                {
+                  "text": "4"
+                },
+                {
+                  "text": "Keinen, der Index ist zu groß"
+                }
+              ]
+            },
+            {
+              "prompt": "Was zeigt die letzte Ausgabezeile für teuer an?",
+              "type": "free_text",
+              "accept": [
+                "true",
+                "Teuer: true"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-funktion-und-aufruf",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Funktion und Aufruf",
+      "exercise": {
+        "id": "ex-funktion-und-aufruf",
+        "stable_id": "ex-myacsirb00tn0",
+        "type": "ext:al-parsons",
+        "prompt": "Bringe die Zeilen in die richtige Reihenfolge und Einrückung: zuerst die Funktion gesamtpreis, dann main.",
+        "card_ids": [
+          "letzter-ausdruck"
+        ],
+        "ext_payload": {
+          "language": "rust",
+          "lines": [
+            {
+              "code": "fn gesamtpreis(anzahl: u32, einzelpreis: f64) -> f64 {",
+              "indent": 0
+            },
+            {
+              "code": "anzahl as f64 * einzelpreis",
+              "indent": 1
+            },
+            {
+              "code": "}",
+              "indent": 0
+            },
+            {
+              "code": "fn main() {",
+              "indent": 0
+            },
+            {
+              "code": "let preis = gesamtpreis(3, 2.5);",
+              "indent": 1
+            },
+            {
+              "code": "println!(\"{preis} Euro\");",
+              "indent": 1
+            },
+            {
+              "code": "}",
+              "indent": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-pfeil",
+      "type": "exercise",
+      "theory_ref": "intro",
+      "title": "Der Pfeil zum Rückgabetyp",
+      "exercise": {
+        "id": "ex-pfeil",
+        "stable_id": "ex-myacsirb00usb",
+        "type": "ext:al-error-correction",
+        "prompt": "In dieser Funktionszeile steht ein Zeichen, das Rust an dieser Stelle nicht kennt. Markiere die falsche Marke und schreibe sie richtig.",
+        "card_ids": [
+          "letzter-ausdruck"
+        ],
+        "ext_payload": {
+          "tokens": [
+            "fn",
+            "gesamtpreis(anzahl:",
+            "u32,",
+            "einzelpreis:",
+            "f64)",
+            "=>",
+            "f64",
+            "{"
+          ],
+          "error_index": 5,
+          "accept": [
+            "->"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-semikolon",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "Ein Semikolon zu viel",
+      "exercise": {
+        "id": "ex-semikolon",
+        "stable_id": "ex-myacsirb00v0u",
+        "type": "multiple_choice",
+        "prompt": "Was geschieht, wenn in gesamtpreis hinter anzahl as f64 * einzelpreis ein Semikolon gesetzt wird?",
+        "card_ids": [
+          "letzter-ausdruck"
+        ],
+        "options": [
+          {
+            "text": "Der Compiler meldet einen Typfehler: die Funktion gäbe dann () zurück statt f64",
+            "correct": true, "stable_id": "opt-myacsirb00w2z"
+          },
+          {
+            "text": "Nichts, das Semikolon ist an dieser Stelle freiwillig", "stable_id": "opt-myacsirb00x95"
+          },
+          {
+            "text": "Die Funktion gibt 0.0 zurück", "stable_id": "opt-myacsirb00ykx"
+          },
+          {
+            "text": "Das Programm übersetzt und bricht beim Aufruf ab", "stable_id": "opt-myacsirb00zg6"
+          }
+        ],
+        "explanation": "Mit Semikolon ist die Zeile eine Anweisung ohne Wert. Der Rumpf hat dann keinen letzten Ausdruck, und sein Wert ist (). Das passt nicht zum versprochenen f64, also mismatched types."
+      }
+    },
+    {
+      "id": "ex-array-typ",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Die Länge im Typ",
+      "exercise": {
+        "id": "ex-array-typ",
+        "stable_id": "ex-myacsirb010cy",
+        "type": "cloze",
+        "prompt": "Ergänze die Zahl im Typ des Arrays.",
+        "card_ids": [
+          "array"
+        ],
+        "cloze_mode": "type",
+        "sentence": "let wochen: [u32; ___] = [4, 7, 5];",
+        "blanks": [
+          {
+            "accept": [
+              "3"
+            ], "stable_id": "blank-myacsirb011p6"
+          }
+        ],
+        "hint": "Zähle die Werte in den eckigen Klammern rechts."
+      }
+    },
+    {
+      "id": "ex-typen-sortieren",
+      "type": "exercise",
+      "theory_ref": "intro",
+      "title": "Welcher Typ?",
+      "exercise": {
+        "id": "ex-typen-sortieren",
+        "stable_id": "ex-myacsirb012pz",
+        "type": "ext:al-categorization",
+        "prompt": "Ordne jeden Namen aus dem Programm dem Typ seines Werts zu.",
+        "ext_payload": {
+          "categories": [
+            {
+              "name": "u32",
+              "items": [
+                "anzahl",
+                "erste"
+              ]
+            },
+            {
+              "name": "f64",
+              "items": [
+                "einzelpreis",
+                "preis"
+              ]
+            },
+            {
+              "name": "bool",
+              "items": [
+                "teuer"
+              ]
+            },
+            {
+              "name": "char",
+              "items": [
+                "marke"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-as",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "Warum as f64",
+      "exercise": {
+        "id": "ex-as",
+        "stable_id": "ex-myacsirb013rm",
+        "type": "multiple_choice",
+        "prompt": "Warum steht in gesamtpreis anzahl as f64 und nicht einfach anzahl * einzelpreis?",
+        "options": [
+          {
+            "text": "Weil Rust Zahlentypen nicht von selbst umwandelt: u32 mal f64 ist ein Fehler",
+            "correct": true, "stable_id": "opt-myacsirb014lb"
+          },
+          {
+            "text": "Weil as f64 die Rechnung schneller macht", "stable_id": "opt-myacsirb015qs"
+          },
+          {
+            "text": "Weil u32 keine Multiplikation kennt", "stable_id": "opt-myacsirb016h4"
+          },
+          {
+            "text": "Weil der Rückgabetyp sonst u32 wäre", "stable_id": "opt-myacsirb01707"
+          }
+        ],
+        "explanation": "Der Compiler meldet für anzahl * einzelpreis, dass sich u32 nicht mit f64 multiplizieren lässt. as f64 macht aus der ganzen Zahl ausdrücklich eine Kommazahl; danach haben beide Seiten denselben Typ."
+      }
+    },
+    {
+      "id": "ex-tupel-und-array",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Tupel und Array",
+      "exercise": {
+        "id": "ex-tupel-und-array",
+        "stable_id": "ex-myacsirb0183g",
+        "type": "matching",
+        "prompt": "Ordne jedem Stück aus dem Programm zu, was es ist oder tut.",
+        "card_ids": [
+          "tupel",
+          "array"
+        ],
+        "pairs": [
+          {
+            "left": "(&str, u32, f64)",
+            "right": "Typ eines Tupels mit drei verschiedenen Typen", "stable_id": "pair-myacsirb019xl"
+          },
+          {
+            "left": "[u32; 3]",
+            "right": "Typ eines Arrays mit drei Werten desselben Typs", "stable_id": "pair-myacsirb01ay0"
+          },
+          {
+            "left": "let (name, anzahl, einzelpreis) = artikel;",
+            "right": "zerlegt das Tupel in drei Variablen", "stable_id": "pair-myacsirb01biw"
+          },
+          {
+            "left": "wochen.len()",
+            "right": "liefert die Zahl der Elemente", "stable_id": "pair-myacsirb01c9k"
+          },
+          {
+            "left": "wochen[0]",
+            "right": "liest das erste Element", "stable_id": "pair-myacsirb01dul"
+          }
+        ]
+      }
+    }
+  ]
+}

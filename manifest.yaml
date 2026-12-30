@@ -1,16 +1,19 @@
 # Wurzel-Manifest von alc-programming - die Programmier-Reihe.
 #
-# Adaptive-Learner-Content-Repo für Programmierung. Vier deutschsprachige
-# Sets (domain: programming) nach aufsteigendem Niveau:
+# Adaptive-Learner-Content-Repo für Programmierung. Fünf deutschsprachige
+# Sets (domain: programming): Python, die React-Reihe nach aufsteigendem
+# Niveau, und Rust.
 #
 #   python-basics          Python - Grundlagen             (A1, 15 Lektionen)
 #   react-grundlagen       React-Grundlagen (Einsteiger)   (A2,  5 Lektionen)
 #   react-fortgeschritten  React Fortgeschritten (Teil 2)  (B1,  8 Lektionen)
 #   react-19               React 19 in der Praxis (Teil 3)  (B2,  8 Lektionen)
+#   rust-grundlagen        Rust-Grundlagen                 (B1, 10 Lektionen)
 #
-# Vormals in astrapi69/adaptive-learner-content (python-basics) und
-# astrapi69/adaptive-learner-content-test (beide React-Sets); in dieses
-# eigenständige Content-Repo ausgelagert (siehe
+# python-basics und die ersten beiden React-Sets lagen vormals in
+# astrapi69/adaptive-learner-content (python-basics) und
+# astrapi69/adaptive-learner-content-test (beide React-Sets) und wurden in
+# dieses eigenständige Content-Repo ausgelagert (siehe
 # adaptive-learner-content#144). Validieren mit:
 #
 #     python3 scripts/validate_content.py
@@ -21,8 +24,8 @@ schema_version: '1.5'
 name: Adaptive Learner - Programmierung
 description: >-
   Programmier-Inhalte für Adaptive Learner: Python-Grundlagen für
-  Einsteiger sowie eine dreiteilige React-Reihe (Grundlagen,
-  Fortgeschritten und React 19), alle auf Deutsch erklärt.
+  Einsteiger, eine dreiteilige React-Reihe (Grundlagen, Fortgeschritten
+  und React 19) und Rust-Grundlagen, alle auf Deutsch erklärt.
 sets:
   - id: python-basics-from-de
     title: Python - Grundlagen
@@ -112,3 +115,26 @@ sets:
     tags:
       - programming
       - react
+  - id: rust-grundlagen-from-de
+    title: Rust-Grundlagen
+    title_native: Rust-Grundlagen
+    target_language: de
+    source_language: de
+    domain: programming
+    level: B1
+    path: sets/de/rust-grundlagen
+    version: '1.0.0'
+    lesson_count: 10
+    description: >-
+      Rust von den ersten Schritten bis zur Fehlerbehandlung (B1), für
+      alle, die schon in einer anderen Sprache programmiert haben. Jede
+      Lektion arbeitet an einem durchgehenden Programm, und jede Übung
+      hängt an diesem Code, mit Schwerpunkt auf Übungen, die das Lesen
+      von Code verlangen. Themen: cargo, Variablen und Shadowing,
+      Datentypen und Funktionen, Kontrollfluss, Ownership, Referenzen und
+      Borrowing, Strings und Slices, Structs und Methoden, Enums mit match
+      und Option, Vec und HashMap, Result und der Operator ? mit
+      Abschlussprüfung. Für Rust 1.101 mit der Edition 2024.
+    tags:
+      - programming
+      - rust

@@ -1,0 +1,375 @@
+{
+  "id": "03-kontrollfluss",
+  "title": "Kontrollfluss: if, loop, while und for",
+  "description": "Verzweigen mit if, das in Rust einen Wert liefert, und wiederholen mit loop, while und for. Alle Übungen arbeiten an einem Programm, das Runden zählt.",
+  "target_language": "de",
+  "source_language": "de",
+  "domain": "programming",
+  "estimated_minutes": 15,
+  "requires_extensions": [
+    "ext:al-reading-comprehension@1",
+    "ext:al-parsons@1",
+    "ext:al-error-correction@1",
+    "ext:al-ordering@1"
+  ],
+  "cards": [
+    {
+      "id": "if-ausdruck",
+      "stable_id": "card-myacsirc01eri",
+      "front": "if als Ausdruck",
+      "back": "if liefert einen Wert, wenn beide Zweige einen Wert desselben Typs liefern. Die Bedingung muss ein bool sein.",
+      "notes": "Deshalb darf if rechts von einem = stehen: let stufe = if ... { ... } else { ... };",
+      "media_type": "text",
+      "difficulty": 2,
+      "tags": [
+        "rust",
+        "kontrollfluss"
+      ]
+    },
+    {
+      "id": "loop-break",
+      "stable_id": "card-myacsirc01fri",
+      "front": "loop und break",
+      "back": "loop wiederholt seinen Block ohne Ende. break verlässt die Schleife und kann einen Wert mitgeben, der dann der Wert der ganzen Schleife ist.",
+      "notes": "Hinter einem loop, der einen Wert liefert, steht ein Semikolon: er ist die rechte Seite eines let.",
+      "media_type": "text",
+      "difficulty": 3,
+      "tags": [
+        "rust",
+        "kontrollfluss"
+      ]
+    },
+    {
+      "id": "bereich",
+      "stable_id": "card-myacsirc01g1y",
+      "front": "Bereiche: 1..4 und 1..=4",
+      "back": "1..4 zählt 1, 2, 3: die obere Grenze gehört nicht dazu. 1..=4 schließt sie ein.",
+      "code_snippet": "for n in 1..=3 {\n    println!(\"{n}\");\n}",
+      "code_language": "rust",
+      "expected_output": "1\n2\n3",
+      "media_type": "code",
+      "difficulty": 2,
+      "tags": [
+        "rust",
+        "kontrollfluss"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "type": "theory",
+      "title": "Verzweigen und wiederholen",
+      "body": "# Verzweigen\n\n`if` prüft eine Bedingung und führt einen von zwei Blöcken aus. Die Bedingung steht ohne runde Klammern da, die geschweiften Klammern sind Pflicht.\n\nIn Rust ist `if` ein **Ausdruck**: es hat einen Wert, nämlich den des Blocks, der läuft. Deshalb darf es rechts von einem `=` stehen.\n\n# Wiederholen\n\nRust kennt drei Schleifen:\n\n- `loop` wiederholt, bis ein `break` kommt. `break wert;` gibt der Schleife einen Wert.\n- `while` wiederholt, solange eine Bedingung gilt.\n- `for` läuft einmal für jeden Wert einer Folge, etwa eines Bereichs wie `1..4`.\n\n`summe += 3` ist die Kurzform von `summe = summe + 3`; entsprechend zieht `-=` ab."
+    },
+    {
+      "id": "artefakt",
+      "type": "theory",
+      "title": "Das Programm, an dem diese Lektion arbeitet",
+      "body": "# Das Artefakt\n\nAlle Übungen dieser Lektion beziehen sich auf dieses Programm. Lies es einmal ganz.\n\n```rust\nfn main() {\n    let grenze = 20;\n    let mut summe = 0;\n    let mut runde = 0;\n\n    let ergebnis = loop {\n        runde += 1;\n        summe += runde * 3;\n        if summe > grenze {\n            break runde;\n        }\n    };\n    println!(\"Über {grenze} nach {ergebnis} Runden, Summe {summe}\");\n\n    let stufe = if summe >= 30 { \"hoch\" } else { \"mittel\" };\n    println!(\"Stufe: {stufe}\");\n\n    for nummer in 1..4 {\n        println!(\"Runde {nummer}: {}\", nummer * 3);\n    }\n\n    let mut rest = summe;\n    while rest >= 10 {\n        rest -= 10;\n    }\n    println!(\"Rest: {rest}\");\n}\n```\n\nSeine Ausgabe:\n\n```text\nÜber 20 nach 4 Runden, Summe 30\nStufe: hoch\nRunde 1: 3\nRunde 2: 6\nRunde 3: 9\nRest: 0\n```\n\nDie `loop`-Schleife zählt Runden und legt in jeder das Dreifache der Rundennummer auf `summe`: 3, dann 9, dann 18, dann 30. Erst die 30 liegt über der Grenze, also verlässt `break runde;` die Schleife in Runde 4, und `ergebnis` bekommt diesen Wert."
+    },
+    {
+      "id": "vertiefung",
+      "type": "theory",
+      "title": "Was der Compiler von if verlangt",
+      "body": "# Beide Zweige, derselbe Typ\n\nEin `if`, dessen Wert gebraucht wird, braucht einen `else`-Zweig. Sonst gäbe es für den Fall, dass die Bedingung nicht gilt, keinen Wert:\n\n```rust\nfn main() {\n    let summe = 30;\n    let stufe = if summe >= 30 { \"hoch\" };\n    println!(\"Stufe: {stufe}\");\n}\n```\n\nDer Compiler meldet: `if` may be missing an `else` clause. Aus demselben Grund müssen beide Zweige denselben Typ liefern. `\"hoch\"` im einen und `0` im anderen lehnt er ab.\n\n# Nur bool ist eine Bedingung\n\nSprachen wie Python oder JavaScript werten eine Zahl als Bedingung aus: 0 gilt als falsch, alles andere als wahr. Rust tut das nicht:\n\n```rust\nfn main() {\n    let summe = 30;\n    if summe {\n        println!(\"nicht null\");\n    }\n}\n```\n\nHier fehlt ein Vergleich. Gemeint ist `if summe != 0`.\n\n# Die obere Grenze\n\n`1..4` endet vor der 4. Wer sie mitzählen will, schreibt `1..=4`."
+    },
+    {
+      "id": "ex-programm-lesen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Das Programm lesen",
+      "exercise": {
+        "id": "ex-programm-lesen",
+        "stable_id": "ex-myacsirc01hx6",
+        "type": "ext:al-reading-comprehension",
+        "prompt": "Beantworte drei Fragen zu diesem Programm.",
+        "card_ids": [
+          "loop-break"
+        ],
+        "ext_payload": {
+          "passage": "fn main() {\n    let grenze = 20;\n    let mut summe = 0;\n    let mut runde = 0;\n\n    let ergebnis = loop {\n        runde += 1;\n        summe += runde * 3;\n        if summe > grenze {\n            break runde;\n        }\n    };\n    println!(\"Über {grenze} nach {ergebnis} Runden, Summe {summe}\");\n\n    let stufe = if summe >= 30 { \"hoch\" } else { \"mittel\" };\n    println!(\"Stufe: {stufe}\");\n\n    for nummer in 1..4 {\n        println!(\"Runde {nummer}: {}\", nummer * 3);\n    }\n\n    let mut rest = summe;\n    while rest >= 10 {\n        rest -= 10;\n    }\n    println!(\"Rest: {rest}\");\n}",
+          "questions": [
+            {
+              "prompt": "In welcher Runde verlässt das Programm die loop-Schleife?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "In Runde 4, als summe den Wert 30 erreicht",
+                  "correct": true
+                },
+                {
+                  "text": "In Runde 3, als summe den Wert 18 erreicht"
+                },
+                {
+                  "text": "In Runde 2, als summe den Wert 9 erreicht"
+                },
+                {
+                  "text": "Gar nicht, loop läuft ohne Ende"
+                }
+              ]
+            },
+            {
+              "prompt": "Welche Zeile gibt die for-Schleife als letzte aus?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "Runde 3: 9",
+                  "correct": true
+                },
+                {
+                  "text": "Runde 4: 12"
+                },
+                {
+                  "text": "Runde 3: 3"
+                },
+                {
+                  "text": "Runde 4: 9"
+                }
+              ]
+            },
+            {
+              "prompt": "Welchen Wert hat rest nach der while-Schleife?",
+              "type": "free_text",
+              "accept": [
+                "0",
+                "Rest: 0"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-schleife-mit-wert",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Eine Schleife, die einen Wert liefert",
+      "exercise": {
+        "id": "ex-schleife-mit-wert",
+        "stable_id": "ex-myacsirc01irb",
+        "type": "ext:al-parsons",
+        "prompt": "Bringe die Zeilen in die richtige Reihenfolge und Einrückung. Das Programm zählt Runden, bis das Dreifache der Runde über 10 liegt, und gibt die Runde aus.",
+        "card_ids": [
+          "loop-break"
+        ],
+        "ext_payload": {
+          "language": "rust",
+          "lines": [
+            {
+              "code": "fn main() {",
+              "indent": 0
+            },
+            {
+              "code": "let mut runde = 0;",
+              "indent": 1
+            },
+            {
+              "code": "let ergebnis = loop {",
+              "indent": 1
+            },
+            {
+              "code": "runde += 1;",
+              "indent": 2
+            },
+            {
+              "code": "if runde * 3 > 10 {",
+              "indent": 2
+            },
+            {
+              "code": "break runde;",
+              "indent": 3
+            },
+            {
+              "code": "}",
+              "indent": 2
+            },
+            {
+              "code": "};",
+              "indent": 1
+            },
+            {
+              "code": "println!(\"{ergebnis}\");",
+              "indent": 1
+            },
+            {
+              "code": "}",
+              "indent": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-for-in",
+      "type": "exercise",
+      "theory_ref": "intro",
+      "title": "Die for-Zeile",
+      "exercise": {
+        "id": "ex-for-in",
+        "stable_id": "ex-myacsirc01jml",
+        "type": "ext:al-error-correction",
+        "prompt": "In dieser Schleifenzeile steht ein Wort aus einer anderen Sprache. Markiere die falsche Marke und schreibe sie richtig.",
+        "card_ids": [
+          "bereich"
+        ],
+        "ext_payload": {
+          "tokens": [
+            "for",
+            "nummer",
+            "of",
+            "1..4",
+            "{"
+          ],
+          "error_index": 2,
+          "accept": [
+            "in"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-else-fehlt",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "if ohne else",
+      "exercise": {
+        "id": "ex-else-fehlt",
+        "stable_id": "ex-myacsirc01k3e",
+        "type": "multiple_choice",
+        "prompt": "Was meldet der Compiler zu der Zeile let stufe = if summe >= 30 { \"hoch\" }; ohne else-Zweig?",
+        "card_ids": [
+          "if-ausdruck"
+        ],
+        "options": [
+          {
+            "text": "Einen Fehler: dem if fehlt der else-Zweig, es gäbe also nicht in jedem Fall einen Wert",
+            "correct": true, "stable_id": "opt-myacsirc01lok"
+          },
+          {
+            "text": "Nichts, stufe bleibt dann einfach leer", "stable_id": "opt-myacsirc01m4t"
+          },
+          {
+            "text": "Eine Warnung, und stufe bekommt den Wert false", "stable_id": "opt-myacsirc01ncp"
+          },
+          {
+            "text": "Einen Fehler, weil if nie rechts von einem = stehen darf", "stable_id": "opt-myacsirc01oi2"
+          }
+        ],
+        "explanation": "Eine Variable hat in Rust immer einen Wert. Ein if ohne else liefert aber nur dann einen, wenn die Bedingung gilt. Der Compiler verlangt deshalb den zweiten Zweig."
+      }
+    },
+    {
+      "id": "ex-bereich",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Dreimal durchlaufen",
+      "exercise": {
+        "id": "ex-bereich",
+        "stable_id": "ex-myacsirc01pd0",
+        "type": "cloze",
+        "prompt": "Ergänze den Bereich, mit dem die for-Schleife die Nummern 1, 2 und 3 durchläuft.",
+        "card_ids": [
+          "bereich"
+        ],
+        "cloze_mode": "type",
+        "sentence": "for nummer in ___ {",
+        "blanks": [
+          {
+            "accept": [
+              "1..4",
+              "1..=3"
+            ], "stable_id": "blank-myacsirc01qbc"
+          }
+        ],
+        "hint": "Die obere Grenze zählt bei zwei Punkten nicht mit."
+      }
+    },
+    {
+      "id": "ex-ein-durchlauf",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Ein Durchlauf der loop-Schleife",
+      "exercise": {
+        "id": "ex-ein-durchlauf",
+        "stable_id": "ex-myacsirc01r7s",
+        "type": "ext:al-ordering",
+        "prompt": "Bringe in die richtige Reihenfolge, was in der letzten Runde der loop-Schleife geschieht.",
+        "ext_payload": {
+          "items": [
+            "runde wird um 1 erhöht und ist jetzt 4",
+            "summe wächst um runde * 3 und ist jetzt 30",
+            "die Bedingung summe > grenze wird geprüft und gilt",
+            "break runde; verlässt die Schleife mit dem Wert 4",
+            "ergebnis bekommt den Wert 4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-schleifen-zuordnen",
+      "type": "exercise",
+      "theory_ref": "intro",
+      "title": "Welche Schleife wofür",
+      "exercise": {
+        "id": "ex-schleifen-zuordnen",
+        "stable_id": "ex-myacsirc01sym",
+        "type": "matching",
+        "prompt": "Ordne jedem Stück aus dem Programm zu, was es tut.",
+        "card_ids": [
+          "loop-break",
+          "bereich"
+        ],
+        "pairs": [
+          {
+            "left": "loop { ... }",
+            "right": "wiederholt, bis ein break kommt", "stable_id": "pair-myacsirc01t7e"
+          },
+          {
+            "left": "while rest >= 10 { ... }",
+            "right": "wiederholt, solange die Bedingung gilt", "stable_id": "pair-myacsirc01ub0"
+          },
+          {
+            "left": "for nummer in 1..4 { ... }",
+            "right": "läuft einmal für jeden Wert des Bereichs", "stable_id": "pair-myacsirc01vfy"
+          },
+          {
+            "left": "break runde;",
+            "right": "beendet die Schleife und liefert ihren Wert", "stable_id": "pair-myacsirc01wfo"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ex-obere-grenze",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "Mit der oberen Grenze",
+      "exercise": {
+        "id": "ex-obere-grenze",
+        "stable_id": "ex-myacsirc01x50",
+        "type": "multiple_choice",
+        "prompt": "Wie oft liefe die for-Schleife, wenn dort 1..=4 statt 1..4 stünde?",
+        "card_ids": [
+          "bereich"
+        ],
+        "options": [
+          {
+            "text": "Viermal, weil ..= die obere Grenze einschließt",
+            "correct": true, "stable_id": "opt-myacsirc01yy8"
+          },
+          {
+            "text": "Dreimal, wie bisher", "stable_id": "opt-myacsirc01z47"
+          },
+          {
+            "text": "Fünfmal, weil dann bei 0 begonnen wird", "stable_id": "opt-myacsirc020c7"
+          },
+          {
+            "text": "Gar nicht, ..= ist nur für Kommazahlen erlaubt", "stable_id": "opt-myacsirc021k6"
+          }
+        ],
+        "explanation": "1..4 liefert 1, 2 und 3. Das Gleichheitszeichen in 1..=4 nimmt die 4 hinzu, die Schleife schreibt dann auch Runde 4: 12."
+      }
+    }
+  ]
+}

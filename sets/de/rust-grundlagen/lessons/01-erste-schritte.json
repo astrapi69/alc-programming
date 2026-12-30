@@ -1,0 +1,355 @@
+{
+  "id": "01-erste-schritte",
+  "title": "Erste Schritte: cargo, let und mut",
+  "description": "Ein Projekt mit cargo anlegen, eine Zeile ausgeben, Variablen anlegen und ändern. Alle Übungen arbeiten an einem kleinen Programm, das einen Punktestand führt.",
+  "target_language": "de",
+  "source_language": "de",
+  "domain": "programming",
+  "estimated_minutes": 13,
+  "requires_extensions": [
+    "ext:al-reading-comprehension@1",
+    "ext:al-parsons@1",
+    "ext:al-error-correction@1",
+    "ext:al-ordering@1"
+  ],
+  "cards": [
+    {
+      "id": "let-mut",
+      "stable_id": "card-myacsir90011j",
+      "front": "let und let mut",
+      "back": "let gibt einem Wert einen Namen; die Variable ist danach unveränderlich. Erst let mut erlaubt, ihr später einen neuen Wert zuzuweisen.",
+      "notes": "Unveränderlich ist der Normalfall. Was sich ändern darf, sagt das Programm ausdrücklich.",
+      "media_type": "text",
+      "difficulty": 1,
+      "tags": [
+        "rust",
+        "variablen"
+      ]
+    },
+    {
+      "id": "shadowing",
+      "stable_id": "card-myacsir9002mq",
+      "front": "Shadowing",
+      "back": "Ein weiteres let mit demselben Namen legt eine neue Variable an, die die alte verdeckt. Der Typ darf dabei wechseln.",
+      "notes": "Die alte Variable wird nicht geändert, sie ist nur nicht mehr unter dem Namen erreichbar.",
+      "media_type": "text",
+      "difficulty": 2,
+      "tags": [
+        "rust",
+        "variablen"
+      ]
+    },
+    {
+      "id": "println-makro",
+      "stable_id": "card-myacsir9003fn",
+      "front": "println!",
+      "back": "Ein Makro, das eine Zeile ausgibt. Ein Name in geschweiften Klammern wird durch den Wert der Variablen ersetzt.",
+      "code_snippet": "let tier = \"Fuchs\";\nprintln!(\"Hallo, {tier}!\");",
+      "code_language": "rust",
+      "expected_output": "Hallo, Fuchs!",
+      "notes": "Das Ausrufezeichen gehört zum Namen: ohne es sucht der Compiler eine Funktion, die es nicht gibt.",
+      "media_type": "code",
+      "difficulty": 1,
+      "tags": [
+        "rust",
+        "ausgabe"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "type": "theory",
+      "title": "Ein Rust-Programm anlegen und starten",
+      "body": "# Ein Rust-Programm\n\nRust-Projekte legt man mit **cargo** an, dem Werkzeug, das mit Rust installiert wird:\n\n- `cargo new kniffel` legt den Ordner `kniffel` an, darin die Datei `Cargo.toml` mit Name, Version und Edition und den Quelltext `src/main.rs`.\n- `cargo run` übersetzt das Programm und startet es.\n- `cargo check` prüft nur, ob es sich übersetzen lässt. Das geht schneller.\n\nJedes Programm beginnt in der Funktion `main`. `println!` gibt eine Zeile aus; das Ausrufezeichen zeigt, dass es ein **Makro** ist und keine gewöhnliche Funktion. Steht im Text ein Name in geschweiften Klammern, setzt `println!` dort den Wert der Variablen ein.\n\nMit `let` bekommt ein Wert einen Namen. Eine so angelegte Variable ist **unveränderlich**: eine zweite Zuweisung lehnt der Compiler ab. Wer den Wert später ändern will, schreibt `let mut`."
+    },
+    {
+      "id": "artefakt",
+      "type": "theory",
+      "title": "Das Programm, an dem diese Lektion arbeitet",
+      "body": "# Das Artefakt\n\nAlle Übungen dieser Lektion beziehen sich auf dieses Programm. Lies es einmal ganz.\n\n```rust\nfn main() {\n    let spiel = \"Kniffel\";\n    let mut punkte = 10;\n    println!(\"Spiel: {spiel}\");\n    println!(\"Start: {punkte}\");\n\n    punkte = punkte + 5;\n    println!(\"Nach dem Wurf: {punkte}\");\n\n    let punkte = punkte * 2;\n    println!(\"Verdoppelt: {punkte}\");\n\n    let punkte = \"viele\";\n    println!(\"Als Text: {punkte}\");\n}\n```\n\nSeine Ausgabe:\n\n```text\nSpiel: Kniffel\nStart: 10\nNach dem Wurf: 15\nVerdoppelt: 30\nAls Text: viele\n```\n\nDer Name `punkte` steht dreimal hinter einem `let`. Nur das erste legt die Variable an, mit der die Zeile `punkte = punkte + 5;` rechnet. Die beiden anderen legen jeweils eine **neue** Variable an, die denselben Namen trägt."
+    },
+    {
+      "id": "vertiefung",
+      "type": "theory",
+      "title": "mut oder Shadowing",
+      "body": "# mut oder Shadowing\n\nBeide Wege führen dazu, dass hinter einem Namen später ein anderer Wert steht. Dasselbe sind sie nicht.\n\n- `let mut` legt **eine** Variable an, deren Wert wechseln darf. Ihr Typ bleibt: einer Zahl kann kein Text zugewiesen werden.\n- Ein weiteres `let` mit demselben Namen heißt **Shadowing**. Es legt eine zweite Variable an, die die erste verdeckt. Sie darf einen anderen Typ haben und ist ohne `mut` wieder unveränderlich.\n\nDeshalb übersetzt die Zeile `let punkte = \"viele\";` aus dem Programm. Dieselbe Zuweisung ohne `let` scheitert am Typ:\n\n```rust\nfn main() {\n    let mut punkte = 10;\n    punkte = \"viele\";\n    println!(\"{punkte}\");\n}\n```\n\nDer Compiler meldet hier `mismatched types`: erwartet war eine Ganzzahl, gefunden hat er einen Text."
+    },
+    {
+      "id": "ex-programm-lesen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Das Programm lesen",
+      "exercise": {
+        "id": "ex-programm-lesen",
+        "stable_id": "ex-myacsir90049m",
+        "type": "ext:al-reading-comprehension",
+        "prompt": "Beantworte drei Fragen zu diesem Programm.",
+        "ext_payload": {
+          "passage": "fn main() {\n    let spiel = \"Kniffel\";\n    let mut punkte = 10;\n    println!(\"Spiel: {spiel}\");\n    println!(\"Start: {punkte}\");\n\n    punkte = punkte + 5;\n    println!(\"Nach dem Wurf: {punkte}\");\n\n    let punkte = punkte * 2;\n    println!(\"Verdoppelt: {punkte}\");\n\n    let punkte = \"viele\";\n    println!(\"Als Text: {punkte}\");\n}",
+          "questions": [
+            {
+              "prompt": "Welche Zeile gibt das Programm als dritte aus?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "Nach dem Wurf: 15",
+                  "correct": true
+                },
+                {
+                  "text": "Nach dem Wurf: 10"
+                },
+                {
+                  "text": "Verdoppelt: 30"
+                },
+                {
+                  "text": "Start: 15"
+                }
+              ]
+            },
+            {
+              "prompt": "Wie viele Variablen mit dem Namen punkte legt das Programm an?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "Drei: eine mit let mut und zwei weitere durch erneutes let",
+                  "correct": true
+                },
+                {
+                  "text": "Eine, deren Wert viermal wechselt"
+                },
+                {
+                  "text": "Zwei: eine für Zahlen und eine für Text"
+                },
+                {
+                  "text": "Vier, für jede Zeile mit punkte eine"
+                }
+              ]
+            },
+            {
+              "prompt": "Welche Zahl steht in der Ausgabezeile, die mit Verdoppelt beginnt?",
+              "type": "free_text",
+              "accept": [
+                "30",
+                "Verdoppelt: 30"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-zeilen-ordnen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Erst anlegen, dann ändern",
+      "exercise": {
+        "id": "ex-zeilen-ordnen",
+        "stable_id": "ex-myacsir9005m6",
+        "type": "ext:al-parsons",
+        "prompt": "Bringe die Zeilen in die richtige Reihenfolge und Einrückung. Das Programm soll erst Start: 10 und dann Nach dem Wurf: 15 ausgeben.",
+        "card_ids": [
+          "let-mut"
+        ],
+        "ext_payload": {
+          "language": "rust",
+          "lines": [
+            {
+              "code": "fn main() {",
+              "indent": 0
+            },
+            {
+              "code": "let mut punkte = 10;",
+              "indent": 1
+            },
+            {
+              "code": "println!(\"Start: {punkte}\");",
+              "indent": 1
+            },
+            {
+              "code": "punkte = punkte + 5;",
+              "indent": 1
+            },
+            {
+              "code": "println!(\"Nach dem Wurf: {punkte}\");",
+              "indent": 1
+            },
+            {
+              "code": "}",
+              "indent": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-platzhalter",
+      "type": "exercise",
+      "theory_ref": "intro",
+      "title": "Der Platzhalter",
+      "exercise": {
+        "id": "ex-platzhalter",
+        "stable_id": "ex-myacsir9006yb",
+        "type": "ext:al-error-correction",
+        "prompt": "Diese Zeile soll den Wert von punkte ausgeben, schreibt aber das Wort punkte selbst hin. Markiere die falsche Marke und schreibe sie richtig.",
+        "card_ids": [
+          "println-makro"
+        ],
+        "ext_payload": {
+          "tokens": [
+            "println!(\"Start:",
+            "(punkte)\");"
+          ],
+          "error_index": 1,
+          "accept": [
+            "{punkte}\");",
+            "{punkte}"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-ohne-mut",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Wenn mut fehlt",
+      "exercise": {
+        "id": "ex-ohne-mut",
+        "stable_id": "ex-myacsir9007wg",
+        "type": "multiple_choice",
+        "prompt": "Was meldet der Compiler, wenn in der Zeile let mut punkte = 10; das Wort mut fehlt?",
+        "card_ids": [
+          "let-mut"
+        ],
+        "options": [
+          {
+            "text": "Einen Fehler an der Zeile punkte = punkte + 5;, weil punkte dann unveränderlich ist",
+            "correct": true, "stable_id": "opt-myacsir9008o2"
+          },
+          {
+            "text": "Nichts, Rust ergänzt mut von selbst", "stable_id": "opt-myacsir9009ip"
+          },
+          {
+            "text": "Eine Warnung, das Programm läuft trotzdem", "stable_id": "opt-myacsir900am2"
+          },
+          {
+            "text": "Einen Fehler an der Zeile let punkte = punkte * 2;", "stable_id": "opt-myacsir900bvw"
+          }
+        ],
+        "hint": "Welche Zeile weist einer bestehenden Variable einen neuen Wert zu?",
+        "explanation": "Ohne mut ist punkte unveränderlich, und punkte = punkte + 5; wäre eine zweite Zuweisung. Der Compiler bricht dort ab. Die Zeilen mit let sind nicht betroffen: sie legen neue Variablen an."
+      }
+    },
+    {
+      "id": "ex-mut-ergaenzen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Das fehlende Wort",
+      "exercise": {
+        "id": "ex-mut-ergaenzen",
+        "stable_id": "ex-myacsir900cag",
+        "type": "cloze",
+        "prompt": "Ergänze das Wort, das die spätere Zuweisung punkte = punkte + 5; erlaubt.",
+        "card_ids": [
+          "let-mut"
+        ],
+        "cloze_mode": "type",
+        "sentence": "let ___ punkte = 10;",
+        "blanks": [
+          {
+            "accept": [
+              "mut"
+            ], "stable_id": "blank-myacsir900dvu"
+          }
+        ],
+        "hint": "Die Abkürzung des englischen Wortes mutable."
+      }
+    },
+    {
+      "id": "ex-zeilen-zuordnen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Was jede Zeile tut",
+      "exercise": {
+        "id": "ex-zeilen-zuordnen",
+        "stable_id": "ex-myacsir900edj",
+        "type": "matching",
+        "prompt": "Ordne jeder Zeile aus dem Programm zu, was sie tut.",
+        "card_ids": [
+          "let-mut",
+          "shadowing"
+        ],
+        "pairs": [
+          {
+            "left": "let mut punkte = 10;",
+            "right": "legt eine veränderliche Variable an", "stable_id": "pair-myacsir900f2h"
+          },
+          {
+            "left": "punkte = punkte + 5;",
+            "right": "weist derselben Variable einen neuen Wert zu", "stable_id": "pair-myacsir900gl3"
+          },
+          {
+            "left": "let punkte = punkte * 2;",
+            "right": "legt eine neue Variable an, die die alte verdeckt", "stable_id": "pair-myacsir900hco"
+          },
+          {
+            "left": "let punkte = \"viele\";",
+            "right": "verdeckt erneut und wechselt dabei den Typ", "stable_id": "pair-myacsir900io4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ex-ausgabe-ordnen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Die Ausgabe vorhersagen",
+      "exercise": {
+        "id": "ex-ausgabe-ordnen",
+        "stable_id": "ex-myacsir900jlf",
+        "type": "ext:al-ordering",
+        "prompt": "Bringe die Ausgabezeilen in die Reihenfolge, in der das Programm sie schreibt.",
+        "ext_payload": {
+          "items": [
+            "Spiel: Kniffel",
+            "Start: 10",
+            "Nach dem Wurf: 15",
+            "Verdoppelt: 30",
+            "Als Text: viele"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-typ-wechseln",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "Zahl wird Text",
+      "exercise": {
+        "id": "ex-typ-wechseln",
+        "stable_id": "ex-myacsir900kqm",
+        "type": "multiple_choice",
+        "prompt": "Warum lässt Rust die Zeile let punkte = \"viele\"; zu, obwohl punkte vorher eine Zahl war?",
+        "card_ids": [
+          "shadowing"
+        ],
+        "options": [
+          {
+            "text": "Weil das let eine neue Variable anlegt, und die darf einen anderen Typ haben",
+            "correct": true, "stable_id": "opt-myacsir900l3p"
+          },
+          {
+            "text": "Weil punkte mit mut angelegt wurde", "stable_id": "opt-myacsir900mt8"
+          },
+          {
+            "text": "Weil Rust Typen zur Laufzeit umwandelt", "stable_id": "opt-myacsir900nsc"
+          },
+          {
+            "text": "Weil Zahlen und Texte in Rust derselbe Typ sind", "stable_id": "opt-myacsir900o88"
+          }
+        ],
+        "explanation": "Shadowing legt eine zweite Variable an. Der Typ der ersten spielt für sie keine Rolle. Mit mut allein ginge es nicht: punkte = \"viele\"; ohne let meldet mismatched types."
+      }
+    }
+  ]
+}
