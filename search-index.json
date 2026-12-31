@@ -1,6 +1,6 @@
 {
   "repo": "astrapi69/alc-programming",
-  "generated": "2026-12-30T15:37:55Z",
+  "generated": "2026-12-31T07:44:36Z",
   "schema_version": "1.0",
   "sets": [
     {
@@ -92,8 +92,29 @@
       "trust_level": 1,
       "book": null,
       "updated_at": "2026-12-30T15:37:26Z"
+    },
+    {
+      "id": "rust-grundlagen-from-de",
+      "name": "Rust-Grundlagen",
+      "description": "Rust von den ersten Schritten bis zur Fehlerbehandlung (B1), für alle, die schon in einer anderen Sprache programmiert haben. Jede Lektion arbeitet an einem durchgehenden Programm, und jede Übung hängt an diesem Code, mit Schwerpunkt auf Übungen, die das Lesen von Code verlangen. Themen: cargo, Variablen und Shadowing, Datentypen und Funktionen, Kontrollfluss, Ownership, Referenzen und Borrowing, Strings und Slices, Structs und Methoden, Enums mit match und Option, Vec und HashMap, Result und der Operator ? mit Abschlussprüfung. Für Rust 1.101 mit der Edition 2024.",
+      "source_language": "de",
+      "target_language": "de",
+      "level": "b1",
+      "domain": "programming",
+      "lesson_count": 10,
+      "card_count": 30,
+      "tags": [
+        "programming",
+        "rust"
+      ],
+      "visibility": "visible",
+      "review_status": "authored",
+      "ai_validated": false,
+      "trust_level": 1,
+      "book": null,
+      "updated_at": "2026-12-31T07:44:21Z"
     }
   ],
-  "total_lessons": 36,
-  "total_cards": 271
+  "total_lessons": 46,
+  "total_cards": 301
 }
