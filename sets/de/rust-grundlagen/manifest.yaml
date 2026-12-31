@@ -16,10 +16,17 @@
 # Nebenläufigkeit bleiben einem späteren Set vorbehalten.
 #
 # Versionsstand: Rust 1.101.0 (Dezember 2026) mit der Edition 2024. Jedes
-# der 66 Programme, die die Lektionen zeigen oder auf die sich eine Übung
+# der 67 Programme, die die Lektionen zeigen oder auf die sich eine Übung
 # stützt, wurde mit dieser Version übersetzt und ausgeführt; die genannten
 # Ausgaben und die zitierten Compilermeldungen sind gegen diesen Lauf
-# geprüft (#69).
+# geprüft (#69, #72).
+#
+# Mitmachen (#72): Lektion 1 führt durch die Installation mit rustup und
+# das erste cargo-Projekt. Der Programm-Schritt jeder Lektion endet mit
+# "Selbst ausprobieren": ein eigenes Projekt je Lektion, das Programm nach
+# src/main.rs, cargo run. Diese zehn Projekte wurden ebenso angelegt und
+# gestartet. Die Links nach außen stehen in example_url des Schritts; die
+# App zeigt sie als Knopf, der in einem neuen Tab öffnet.
 #
 # Kein evaluation-Block auf dem Set-Eintrag, aus demselben Grund wie in
 # react-19: die Abschlussprüfung in Lektion 10 trägt ihre Schwelle im
@@ -41,7 +48,7 @@ sets:
     domain: programming
     level: B1
     path: sets/de/rust-grundlagen
-    version: '1.0.0'
+    version: '1.1.0'
     lesson_count: 10
     tags:
       - programming

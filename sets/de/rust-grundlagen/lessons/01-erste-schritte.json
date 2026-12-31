@@ -1,11 +1,11 @@
 {
   "id": "01-erste-schritte",
   "title": "Erste Schritte: cargo, let und mut",
-  "description": "Ein Projekt mit cargo anlegen, eine Zeile ausgeben, Variablen anlegen und ändern. Alle Übungen arbeiten an einem kleinen Programm, das einen Punktestand führt.",
+  "description": "Rust einrichten, ein Projekt mit cargo anlegen, eine Zeile ausgeben, Variablen anlegen und ändern. Alle Übungen arbeiten an einem kleinen Programm, das einen Punktestand führt.",
   "target_language": "de",
   "source_language": "de",
   "domain": "programming",
-  "estimated_minutes": 13,
+  "estimated_minutes": 16,
   "requires_extensions": [
     "ext:al-reading-comprehension@1",
     "ext:al-parsons@1",
@@ -58,16 +58,26 @@
   ],
   "steps": [
     {
+      "id": "einrichten",
+      "type": "theory",
+      "title": "Rust einrichten",
+      "body": "# Rust einrichten\n\nDie Programme dieses Sets sollst du nicht nur lesen, sondern selbst laufen lassen. Dafür brauchst du Rust auf deinem Rechner. Installiert wird es mit **rustup**, dem offiziellen Werkzeug dafür.\n\n1. Öffne die Installationsseite von Rust (Knopf unten, Adresse `rust-lang.org/tools/install`). Sie erkennt dein Betriebssystem und zeigt, was zu tun ist:\n   - **Linux und macOS:** ein Befehl, den du in ein Terminal kopierst.\n   - **Windows:** das Programm `rustup-init.exe`, das du herunterlädst und startest. Fragt es nach den „Visual Studio C++ Build Tools“, installiere sie mit.\n2. Folge den Anweisungen, die rustup im Terminal anzeigt.\n3. Öffne danach ein **neues** Terminal. Erst das kennt die neuen Befehle.\n4. Prüfe, ob alles da ist: `rustc --version` und `cargo --version` antworten jeweils mit einer Zeile aus Name und Versionsnummer, zum Beispiel `rustc 1.101.0 (4fe83d837 2026-12-22)`.\n\nMit dabei sind der Compiler `rustc`, das Projektwerkzeug `cargo` und `rustup` selbst.\n\nMeldet Rust später einen Fehler des **Linkers**, fehlt ein C-Compiler. Unter Linux installierst du `gcc` oder `clang` aus den Paketen deiner Distribution, unter macOS hilft `xcode-select --install`.\n\nDu willst noch nichts installieren? Im **Rust Playground** unter `play.rust-lang.org` lässt sich Rust ohne Installation im Browser ausprobieren.",
+      "example_url": "https://www.rust-lang.org/tools/install",
+      "example_label": "Zur Installationsseite von Rust"
+    },
+    {
       "id": "intro",
       "type": "theory",
       "title": "Ein Rust-Programm anlegen und starten",
-      "body": "# Ein Rust-Programm\n\nRust-Projekte legt man mit **cargo** an, dem Werkzeug, das mit Rust installiert wird:\n\n- `cargo new kniffel` legt den Ordner `kniffel` an, darin die Datei `Cargo.toml` mit Name, Version und Edition und den Quelltext `src/main.rs`.\n- `cargo run` übersetzt das Programm und startet es.\n- `cargo check` prüft nur, ob es sich übersetzen lässt. Das geht schneller.\n\nJedes Programm beginnt in der Funktion `main`. `println!` gibt eine Zeile aus; das Ausrufezeichen zeigt, dass es ein **Makro** ist und keine gewöhnliche Funktion. Steht im Text ein Name in geschweiften Klammern, setzt `println!` dort den Wert der Variablen ein.\n\nMit `let` bekommt ein Wert einen Namen. Eine so angelegte Variable ist **unveränderlich**: eine zweite Zuweisung lehnt der Compiler ab. Wer den Wert später ändern will, schreibt `let mut`."
+      "body": "# Ein Rust-Programm\n\nRust-Projekte legt man mit **cargo** an, dem Werkzeug, das mit Rust installiert wird. Geh die drei Schritte einmal selbst:\n\n1. `cargo new kniffel` legt den Ordner `kniffel` an, darin die Datei `Cargo.toml` mit Name, Version und Edition und den Quelltext `src/main.rs`.\n2. `cd kniffel` wechselt in diesen Ordner.\n3. `cargo run` übersetzt das Programm und startet es.\n\nIn `src/main.rs` hat cargo schon ein fertiges Programm gelegt:\n\n```rust\nfn main() {\n    println!(\"Hello, world!\");\n}\n```\n\nUnter den Meldungen von cargo steht deshalb die Zeile `Hello, world!`.\n\n`cargo check` prüft nur, ob sich das Programm übersetzen lässt. Das geht schneller.\n\nJedes Programm beginnt in der Funktion `main`. `println!` gibt eine Zeile aus; das Ausrufezeichen zeigt, dass es ein **Makro** ist und keine gewöhnliche Funktion. Steht im Text ein Name in geschweiften Klammern, setzt `println!` dort den Wert der Variablen ein.\n\nMit `let` bekommt ein Wert einen Namen. Eine so angelegte Variable ist **unveränderlich**: eine zweite Zuweisung lehnt der Compiler ab. Wer den Wert später ändern will, schreibt `let mut`."
     },
     {
       "id": "artefakt",
       "type": "theory",
       "title": "Das Programm, an dem diese Lektion arbeitet",
-      "body": "# Das Artefakt\n\nAlle Übungen dieser Lektion beziehen sich auf dieses Programm. Lies es einmal ganz.\n\n```rust\nfn main() {\n    let spiel = \"Kniffel\";\n    let mut punkte = 10;\n    println!(\"Spiel: {spiel}\");\n    println!(\"Start: {punkte}\");\n\n    punkte = punkte + 5;\n    println!(\"Nach dem Wurf: {punkte}\");\n\n    let punkte = punkte * 2;\n    println!(\"Verdoppelt: {punkte}\");\n\n    let punkte = \"viele\";\n    println!(\"Als Text: {punkte}\");\n}\n```\n\nSeine Ausgabe:\n\n```text\nSpiel: Kniffel\nStart: 10\nNach dem Wurf: 15\nVerdoppelt: 30\nAls Text: viele\n```\n\nDer Name `punkte` steht dreimal hinter einem `let`. Nur das erste legt die Variable an, mit der die Zeile `punkte = punkte + 5;` rechnet. Die beiden anderen legen jeweils eine **neue** Variable an, die denselben Namen trägt."
+      "body": "# Das Artefakt\n\nAlle Übungen dieser Lektion beziehen sich auf dieses Programm. Lies es einmal ganz.\n\n```rust\nfn main() {\n    let spiel = \"Kniffel\";\n    let mut punkte = 10;\n    println!(\"Spiel: {spiel}\");\n    println!(\"Start: {punkte}\");\n\n    punkte = punkte + 5;\n    println!(\"Nach dem Wurf: {punkte}\");\n\n    let punkte = punkte * 2;\n    println!(\"Verdoppelt: {punkte}\");\n\n    let punkte = \"viele\";\n    println!(\"Als Text: {punkte}\");\n}\n```\n\nSeine Ausgabe:\n\n```text\nSpiel: Kniffel\nStart: 10\nNach dem Wurf: 15\nVerdoppelt: 30\nAls Text: viele\n```\n\nDer Name `punkte` steht dreimal hinter einem `let`. Nur das erste legt die Variable an, mit der die Zeile `punkte = punkte + 5;` rechnet. Die beiden anderen legen jeweils eine **neue** Variable an, die denselben Namen trägt.\n\n## Selbst ausprobieren\n\n1. Öffne im Projekt `kniffel` die Datei `src/main.rs` in einem Editor.\n2. Ersetze ihren Inhalt durch das Programm oben und speichere.\n3. Starte es mit `cargo run`. Unter den Meldungen von cargo steht die Ausgabe von oben.\n\nOhne Installation geht es im Rust Playground (Knopf unten): das Programm hineinkopieren und dort ausführen.",
+      "example_url": "https://play.rust-lang.org/",
+      "example_label": "Rust Playground öffnen"
     },
     {
       "id": "vertiefung",

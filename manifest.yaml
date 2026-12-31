@@ -123,7 +123,7 @@ sets:
     domain: programming
     level: B1
     path: sets/de/rust-grundlagen
-    version: '1.0.0'
+    version: '1.1.0'
     lesson_count: 10
     description: >-
       Rust von den ersten Schritten bis zur Fehlerbehandlung (B1), für
