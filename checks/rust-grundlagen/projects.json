@@ -1,0 +1,72 @@
+[
+ {
+  "lesson": "01-erste-schritte",
+  "name": "kniffel",
+  "file": "programs/01-erste-schritte/artefakt.rs",
+  "stdout": "Spiel: Kniffel\nStart: 10\nNach dem Wurf: 15\nVerdoppelt: 30\nAls Text: viele",
+  "panic": null
+ },
+ {
+  "lesson": "02-datentypen-und-funktionen",
+  "name": "einkauf",
+  "file": "programs/02-datentypen-und-funktionen/artefakt.rs",
+  "stdout": "3 x Tee: 7.5 Euro\nWoche 1: 4, erfasst: 3\nTeuer: true, Marke: T",
+  "panic": null
+ },
+ {
+  "lesson": "03-kontrollfluss",
+  "name": "runden",
+  "file": "programs/03-kontrollfluss/artefakt.rs",
+  "stdout": "Über 20 nach 4 Runden, Summe 30\nStufe: hoch\nRunde 1: 3\nRunde 2: 6\nRunde 3: 9\nRest: 0",
+  "panic": null
+ },
+ {
+  "lesson": "04-ownership",
+  "name": "bericht",
+  "file": "programs/04-ownership/artefakt.rs",
+  "stdout": "Bericht und Bericht\n12 und 12\nGedruckt: Bericht\nIm Block: Entwurf\nBlock verlassen",
+  "panic": null
+ },
+ {
+  "lesson": "05-referenzen-und-borrowing",
+  "name": "textzeile",
+  "file": "programs/05-referenzen-und-borrowing/artefakt.rs",
+  "stdout": "Hallo, Welt: 5 -> 11\nHallo, Welt / Hallo, Welt\nHallo, Welt!",
+  "panic": null
+ },
+ {
+  "lesson": "06-strings-und-slices",
+  "name": "anrede",
+  "file": "programs/06-strings-und-slices/artefakt.rs",
+  "stdout": "Ada | Lovelace\nHallo, Ada!\nHallo, Welt!\n5 Bytes, 4 Zeichen\n[20, 30]",
+  "panic": null
+ },
+ {
+  "lesson": "07-structs-und-methoden",
+  "name": "konto",
+  "file": "programs/07-structs-und-methoden/artefakt.rs",
+  "stdout": "Leer: true\nAda: 300\nKonto { inhaber: \"Ada\", stand: 300 }",
+  "panic": null
+ },
+ {
+  "lesson": "08-enums-und-match",
+  "name": "versand",
+  "file": "programs/08-enums-und-match/artefakt.rs",
+  "stdout": "Abholung: 0\nPaket: 6\nExpress: 16\nRabatt: 3\nOhne Code: 0",
+  "panic": null
+ },
+ {
+  "lesson": "09-vec-und-hashmap",
+  "name": "waren",
+  "file": "programs/09-vec-und-hashmap/artefakt.rs",
+  "stdout": "3 Preise, zuerst 3\nSumme: 8\nSome(3), noch 2\nPlatz 5: None\nTee: Some(2)\nSalz: None",
+  "panic": null
+ },
+ {
+  "lesson": "10-fehlerbehandlung",
+  "name": "mengen",
+  "file": "programs/10-fehlerbehandlung/artefakt.rs",
+  "stdout": "Doppelt: 42\nFehler: invalid digit found in string\nErsatzwert: 0\nAnteil: 21",
+  "panic": "Niemand da zum Teilen"
+ }
+]
