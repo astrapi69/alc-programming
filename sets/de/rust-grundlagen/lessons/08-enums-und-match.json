@@ -1,0 +1,371 @@
+{
+  "id": "08-enums-und-match",
+  "title": "Enums, match und Option",
+  "description": "Ein Wert mit mehreren Formen, und match, das jede von ihnen behandeln muss. Dazu Option, die Antwort von Rust auf null. Alle Übungen arbeiten an einem Programm, das Versandkosten berechnet.",
+  "target_language": "de",
+  "source_language": "de",
+  "domain": "programming",
+  "estimated_minutes": 16,
+  "requires_extensions": [
+    "ext:al-reading-comprehension@1",
+    "ext:al-parsons@1",
+    "ext:al-error-correction@1",
+    "ext:al-ordering@1"
+  ],
+  "cards": [
+    {
+      "id": "enum-varianten",
+      "stable_id": "card-myacsirg04n2a",
+      "front": "enum und seine Varianten",
+      "back": "Ein enum zählt auf, welche Formen ein Wert haben kann. Jede Variante darf eigene Daten tragen: keine, Werte in runden Klammern oder benannte Felder.",
+      "notes": "Ein Wert ist immer genau eine der Varianten.",
+      "media_type": "text",
+      "difficulty": 2,
+      "tags": [
+        "rust",
+        "enums"
+      ]
+    },
+    {
+      "id": "match-deckt-alles",
+      "stable_id": "card-myacsirg04oo5",
+      "front": "match deckt jeden Fall ab",
+      "back": "match vergleicht einen Wert von oben nach unten mit Mustern und führt den ersten passenden Zweig aus. Der Compiler verlangt, dass jeder mögliche Wert einen Zweig findet. Das Muster _ passt auf alles Übrige.",
+      "notes": "Ein Muster kann die Daten einer Variante an Namen binden, etwa Versand::Paket(kilo).",
+      "media_type": "text",
+      "difficulty": 3,
+      "tags": [
+        "rust",
+        "enums",
+        "match"
+      ]
+    },
+    {
+      "id": "option",
+      "stable_id": "card-myacsirg04p4j",
+      "front": "Option<T>",
+      "back": "Entweder Some(wert) oder None. Rust kennt kein null: wer den Wert haben will, muss den Fall None behandeln.",
+      "code_snippet": "let fund: Option<u32> = Some(7);\nif let Some(zahl) = fund {\n    println!(\"{zahl}\");\n}",
+      "code_language": "rust",
+      "expected_output": "7",
+      "media_type": "code",
+      "difficulty": 3,
+      "tags": [
+        "rust",
+        "enums",
+        "option"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "type": "theory",
+      "title": "Ein Wert mit mehreren Formen",
+      "body": "# enum\n\nEin `struct` hat alle seine Felder zugleich. Ein `enum` beschreibt das Gegenstück: einen Wert, der **eine von mehreren Formen** hat. Jede Form heißt Variante und kann eigene Daten tragen.\n\nDer Versand im Programm dieser Lektion ist entweder eine Abholung ohne weitere Angaben, ein Paket mit einem Gewicht oder eine Expresssendung mit Gewicht und Zone.\n\n# match\n\n`match` vergleicht einen Wert der Reihe nach mit **Mustern**. Der erste passende Zweig läuft, und sein Ausdruck ist der Wert des ganzen `match`. Ein Muster kann die Daten der Variante an Namen binden: `Versand::Paket(kilo)` passt auf jedes Paket und nennt sein Gewicht `kilo`.\n\nDer Compiler prüft, dass die Muster **jeden** möglichen Wert abdecken. Kommt eine Variante hinzu, zeigt er jede Stelle, die sie noch nicht behandelt."
+    },
+    {
+      "id": "artefakt",
+      "type": "theory",
+      "title": "Das Programm, an dem diese Lektion arbeitet",
+      "body": "# Das Artefakt\n\nAlle Übungen dieser Lektion beziehen sich auf dieses Programm. Lies es einmal ganz.\n\n```rust\nenum Versand {\n    Abholung,\n    Paket(u32),\n    Express { kilo: u32, zone: u32 },\n}\n\nfn kosten(versand: Versand) -> u32 {\n    match versand {\n        Versand::Abholung => 0,\n        Versand::Paket(kilo) => 4 + kilo,\n        Versand::Express { kilo, zone } => 10 + kilo * zone,\n    }\n}\n\nfn rabatt(code: &str) -> Option<u32> {\n    if code == \"TREU\" {\n        Some(3)\n    } else {\n        None\n    }\n}\n\nfn main() {\n    let paket = Versand::Paket(2);\n    let express = Versand::Express { kilo: 3, zone: 2 };\n    println!(\"Abholung: {}\", kosten(Versand::Abholung));\n    println!(\"Paket: {}\", kosten(paket));\n    println!(\"Express: {}\", kosten(express));\n\n    if let Some(abzug) = rabatt(\"TREU\") {\n        println!(\"Rabatt: {abzug}\");\n    }\n\n    let ohne = rabatt(\"FALSCH\").unwrap_or(0);\n    println!(\"Ohne Code: {ohne}\");\n}\n```\n\nSeine Ausgabe:\n\n```text\nAbholung: 0\nPaket: 6\nExpress: 16\nRabatt: 3\nOhne Code: 0\n```\n\n`kosten` hat für jede Variante einen Zweig. `rabatt` gibt ein `Option<u32>` zurück: `Some(3)` für den Code TREU, sonst `None`. In `main` wird dieses Ergebnis auf zwei Arten ausgepackt, einmal mit `if let` und einmal mit `unwrap_or`."
+    },
+    {
+      "id": "vertiefung",
+      "type": "theory",
+      "title": "Option statt null",
+      "body": "# Vielleicht ein Wert\n\nViele Sprachen haben einen Wert wie `null` oder `None`, der überall stehen darf und zu Abstürzen führt, wenn ihn niemand erwartet. In Rust steht die Möglichkeit, dass ein Wert fehlt, **im Typ**: `Option<u32>` ist entweder `Some(zahl)` oder `None`, und es ist ein anderer Typ als `u32`.\n\nRechnen kann man damit deshalb nicht unmittelbar:\n\n```rust\nfn rabatt(code: &str) -> Option<u32> {\n    if code == \"TREU\" { Some(3) } else { None }\n}\n\nfn main() {\n    let preis = 10 - rabatt(\"TREU\");\n    println!(\"{preis}\");\n}\n```\n\nDer Compiler lehnt die Subtraktion ab. Erst muss das Programm sagen, was bei `None` geschehen soll:\n\n- `match` mit einem Zweig für `Some(abzug)` und einem für `None`,\n- `if let Some(abzug) = ...` führt seinen Block nur aus, wenn ein Wert da ist,\n- `unwrap_or(0)` nimmt den Wert oder, wenn keiner da ist, die 0.\n\n# Der Unterstrich\n\nSind nicht alle Fälle einzeln von Belang, fängt das Muster `_` den Rest. Es steht als letzter Zweig, denn `match` prüft von oben nach unten."
+    },
+    {
+      "id": "ex-programm-lesen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Das Programm lesen",
+      "exercise": {
+        "id": "ex-programm-lesen",
+        "stable_id": "ex-myacsirg04q39",
+        "type": "ext:al-reading-comprehension",
+        "prompt": "Beantworte drei Fragen zu diesem Programm.",
+        "card_ids": [
+          "option"
+        ],
+        "ext_payload": {
+          "passage": "enum Versand {\n    Abholung,\n    Paket(u32),\n    Express { kilo: u32, zone: u32 },\n}\n\nfn kosten(versand: Versand) -> u32 {\n    match versand {\n        Versand::Abholung => 0,\n        Versand::Paket(kilo) => 4 + kilo,\n        Versand::Express { kilo, zone } => 10 + kilo * zone,\n    }\n}\n\nfn rabatt(code: &str) -> Option<u32> {\n    if code == \"TREU\" {\n        Some(3)\n    } else {\n        None\n    }\n}\n\nfn main() {\n    let paket = Versand::Paket(2);\n    let express = Versand::Express { kilo: 3, zone: 2 };\n    println!(\"Abholung: {}\", kosten(Versand::Abholung));\n    println!(\"Paket: {}\", kosten(paket));\n    println!(\"Express: {}\", kosten(express));\n\n    if let Some(abzug) = rabatt(\"TREU\") {\n        println!(\"Rabatt: {abzug}\");\n    }\n\n    let ohne = rabatt(\"FALSCH\").unwrap_or(0);\n    println!(\"Ohne Code: {ohne}\");\n}",
+          "questions": [
+            {
+              "prompt": "Was kostet der Expressversand aus main?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "16",
+                  "correct": true
+                },
+                {
+                  "text": "26"
+                },
+                {
+                  "text": "15"
+                },
+                {
+                  "text": "10"
+                }
+              ]
+            },
+            {
+              "prompt": "Was geschähe mit der Zeile Rabatt: ..., wenn rabatt an dieser Stelle None lieferte?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "Der Block des if let würde übersprungen, die Zeile erschiene nicht",
+                  "correct": true
+                },
+                {
+                  "text": "Das Programm bräche mit einem Fehler ab"
+                },
+                {
+                  "text": "Es erschiene Rabatt: 0"
+                },
+                {
+                  "text": "abzug bekäme den Wert None und würde so ausgegeben"
+                }
+              ]
+            },
+            {
+              "prompt": "Was gibt die letzte Zeile des Programms aus?",
+              "type": "free_text",
+              "accept": [
+                "Ohne Code: 0",
+                "0"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-rabatt-bauen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Some oder None",
+      "exercise": {
+        "id": "ex-rabatt-bauen",
+        "stable_id": "ex-myacsirg04rw9",
+        "type": "ext:al-parsons",
+        "prompt": "Bringe die Zeilen der Funktion in die richtige Reihenfolge und Einrückung. Nur der Code TREU soll einen Rabatt bekommen.",
+        "card_ids": [
+          "option"
+        ],
+        "ext_payload": {
+          "language": "rust",
+          "lines": [
+            {
+              "code": "fn rabatt(code: &str) -> Option<u32> {",
+              "indent": 0
+            },
+            {
+              "code": "if code == \"TREU\" {",
+              "indent": 1
+            },
+            {
+              "code": "Some(3)",
+              "indent": 2
+            },
+            {
+              "code": "} else {",
+              "indent": 1
+            },
+            {
+              "code": "None",
+              "indent": 2
+            },
+            {
+              "code": "}",
+              "indent": 1
+            },
+            {
+              "code": "}",
+              "indent": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-match-pfeil",
+      "type": "exercise",
+      "theory_ref": "intro",
+      "title": "Der Pfeil im match",
+      "exercise": {
+        "id": "ex-match-pfeil",
+        "stable_id": "ex-myacsirg04sw5",
+        "type": "ext:al-error-correction",
+        "prompt": "In diesem Zweig von match steht der Pfeil, der zu einem Rückgabetyp gehört. Markiere die falsche Marke und schreibe sie richtig.",
+        "card_ids": [
+          "match-deckt-alles"
+        ],
+        "ext_payload": {
+          "tokens": [
+            "Versand::Paket(kilo)",
+            "->",
+            "4",
+            "+",
+            "kilo,"
+          ],
+          "error_index": 1,
+          "accept": [
+            "=>"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-zweig-fehlt",
+      "type": "exercise",
+      "theory_ref": "intro",
+      "title": "Ein Zweig weniger",
+      "exercise": {
+        "id": "ex-zweig-fehlt",
+        "stable_id": "ex-myacsirg04t7n",
+        "type": "multiple_choice",
+        "prompt": "Was meldet der Compiler, wenn in kosten der Zweig für Versand::Express gelöscht wird?",
+        "card_ids": [
+          "match-deckt-alles"
+        ],
+        "options": [
+          {
+            "text": "Einen Fehler: die Muster decken nicht jeden Fall ab, Versand::Express fehlt",
+            "correct": true, "stable_id": "opt-myacsirg04u2w"
+          },
+          {
+            "text": "Nichts, für Express liefert kosten dann 0", "stable_id": "opt-myacsirg04vsm"
+          },
+          {
+            "text": "Eine Warnung, und beim Lauf bricht das Programm bei einer Expresssendung ab", "stable_id": "opt-myacsirg04wfc"
+          },
+          {
+            "text": "Einen Fehler, weil ein match genau so viele Zweige braucht, wie das enum Varianten hat", "stable_id": "opt-myacsirg04xqp"
+          }
+        ],
+        "explanation": "match muss jeden möglichen Wert behandeln, und der Compiler nennt die Variante, die keinen Zweig findet. Die Zahl der Zweige ist dabei frei: ein Zweig mit _ könnte mehrere Varianten auf einmal abdecken."
+      }
+    },
+    {
+      "id": "ex-ersatzwert",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Ein Ersatzwert für None",
+      "exercise": {
+        "id": "ex-ersatzwert",
+        "stable_id": "ex-myacsirg04yvw",
+        "type": "cloze",
+        "prompt": "Ergänze die Methode, die den Wert aus dem Some nimmt oder, bei None, die 0.",
+        "card_ids": [
+          "option"
+        ],
+        "cloze_mode": "type",
+        "sentence": "let ohne = rabatt(\"FALSCH\").___(0);",
+        "blanks": [
+          {
+            "accept": [
+              "unwrap_or"
+            ], "stable_id": "blank-myacsirg04zl7"
+          }
+        ],
+        "hint": "Der Name sagt auf Englisch: auspacken, oder sonst."
+      }
+    },
+    {
+      "id": "ex-varianten-zuordnen",
+      "type": "exercise",
+      "theory_ref": "intro",
+      "title": "Varianten und ihre Daten",
+      "exercise": {
+        "id": "ex-varianten-zuordnen",
+        "stable_id": "ex-myacsirg0508r",
+        "type": "matching",
+        "prompt": "Ordne jedem Wert aus dem Programm zu, welche Art von Variante er ist.",
+        "card_ids": [
+          "enum-varianten"
+        ],
+        "pairs": [
+          {
+            "left": "Versand::Abholung",
+            "right": "Variante von Versand ohne Daten", "stable_id": "pair-myacsirg051eh"
+          },
+          {
+            "left": "Versand::Paket(2)",
+            "right": "Variante mit einem Wert in runden Klammern", "stable_id": "pair-myacsirg0525r"
+          },
+          {
+            "left": "Versand::Express { kilo: 3, zone: 2 }",
+            "right": "Variante mit benannten Feldern", "stable_id": "pair-myacsirg053fw"
+          },
+          {
+            "left": "Some(3)",
+            "right": "Variante von Option mit einem Wert", "stable_id": "pair-myacsirg054vm"
+          },
+          {
+            "left": "None",
+            "right": "Variante von Option ohne Wert", "stable_id": "pair-myacsirg055dj"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ex-match-verfolgen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "match Schritt für Schritt",
+      "exercise": {
+        "id": "ex-match-verfolgen",
+        "stable_id": "ex-myacsirg0562o",
+        "type": "ext:al-ordering",
+        "prompt": "Bringe in die richtige Reihenfolge, wie der Aufruf kosten(paket) ausgewertet wird.",
+        "card_ids": [
+          "match-deckt-alles"
+        ],
+        "ext_payload": {
+          "items": [
+            "Das Muster Versand::Abholung wird geprüft und passt nicht",
+            "Das Muster Versand::Paket(kilo) passt, kilo bekommt den Wert 2",
+            "Der Ausdruck 4 + kilo ergibt 6",
+            "Das Muster für Express wird nicht mehr geprüft",
+            "kosten gibt 6 zurück"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-option-ist-keine-zahl",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "Mit einem Option rechnen",
+      "exercise": {
+        "id": "ex-option-ist-keine-zahl",
+        "stable_id": "ex-myacsirg057l7",
+        "type": "multiple_choice",
+        "prompt": "Warum lässt sich mit dem Ergebnis von rabatt nicht unmittelbar rechnen, etwa 10 - rabatt(\"TREU\")?",
+        "card_ids": [
+          "option",
+          "enum-varianten"
+        ],
+        "options": [
+          {
+            "text": "Weil es ein Option<u32> ist und kein u32: erst muss der Fall None behandelt sein",
+            "correct": true, "stable_id": "opt-myacsirg058m5"
+          },
+          {
+            "text": "Weil eine Funktion keine Zahl zurückgeben darf", "stable_id": "opt-myacsirg0590x"
+          },
+          {
+            "text": "Weil u32 keine Subtraktion kennt", "stable_id": "opt-myacsirg05axk"
+          },
+          {
+            "text": "Das geht, None zählt beim Rechnen als 0", "stable_id": "opt-myacsirg05bpg"
+          }
+        ],
+        "explanation": "Option<u32> und u32 sind verschiedene Typen. Der Compiler lässt die Subtraktion nicht zu, bis das Programm den Wert ausgepackt hat, etwa mit unwrap_or(0). So kann ein fehlender Wert nicht unbemerkt in eine Rechnung geraten."
+      }
+    }
+  ]
+}

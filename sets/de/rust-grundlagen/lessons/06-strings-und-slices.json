@@ -1,0 +1,372 @@
+{
+  "id": "06-strings-und-slices",
+  "title": "Strings und Slices",
+  "description": "String besitzt Text, &str leiht ihn aus, und ein Slice leiht ein Stück. Dazu: warum Text in Bytes gezählt wird. Alle Übungen arbeiten an einem Programm, das Namen zerlegt und Anreden baut.",
+  "target_language": "de",
+  "source_language": "de",
+  "domain": "programming",
+  "estimated_minutes": 16,
+  "requires_extensions": [
+    "ext:al-reading-comprehension@1",
+    "ext:al-parsons@1",
+    "ext:al-error-correction@1",
+    "ext:al-categorization@1"
+  ],
+  "cards": [
+    {
+      "id": "string-und-str",
+      "stable_id": "card-myacsire03and",
+      "front": "String und &str",
+      "back": "Ein String besitzt seinen Text und kann wachsen. Ein &str ist eine geliehene Sicht auf Text, der anderswo liegt: ein Literal im Programm oder ein Stück eines String.",
+      "notes": "Funktionen, die Text nur lesen, nehmen am besten &str. Dann passen Literale und Strings.",
+      "media_type": "text",
+      "difficulty": 3,
+      "tags": [
+        "rust",
+        "strings"
+      ]
+    },
+    {
+      "id": "slice",
+      "stable_id": "card-myacsire03bt0",
+      "front": "Slice",
+      "back": "&text[a..b] leiht den Teil von Stelle a bis vor Stelle b aus. Ein Slice ist eine Referenz und besitzt nichts. Fehlt a, beginnt er am Anfang; fehlt b, reicht er bis zum Ende.",
+      "notes": "Bei Text zählen die Stellen Bytes, nicht Zeichen.",
+      "media_type": "text",
+      "difficulty": 3,
+      "tags": [
+        "rust",
+        "strings",
+        "slices"
+      ]
+    },
+    {
+      "id": "bytes-und-zeichen",
+      "stable_id": "card-myacsire03cqa",
+      "front": "Bytes und Zeichen",
+      "back": "Text ist in Rust immer UTF-8. len() zählt Bytes; die Zeichen zählt chars().count(). Ein Umlaut belegt zwei Bytes.",
+      "code_snippet": "let wort = \"Tür\";\nprintln!(\"{} {}\", wort.len(), wort.chars().count());",
+      "code_language": "rust",
+      "expected_output": "4 3",
+      "media_type": "code",
+      "difficulty": 2,
+      "tags": [
+        "rust",
+        "strings"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "type": "theory",
+      "title": "Zwei Typen für Text",
+      "body": "# String und &str\n\nRust hat zwei Typen für Text, und der Unterschied ist der aus den letzten beiden Lektionen: besitzen oder ausleihen.\n\n- Ein `String` **besitzt** seinen Text. Er kann wachsen, etwa mit `push_str` für Text und `push` für ein einzelnes Zeichen.\n- Ein `&str` ist eine **geliehene Sicht** auf Text, der anderswo liegt. Jedes Literal wie `\"Welt\"` ist ein `&str`.\n\n# Slices\n\nEin **Slice** leiht einen Teil aus. `&voll[..3]` sind die ersten drei Bytes von `voll`, `&voll[4..]` alles ab dem fünften. Der Slice eines Texts hat den Typ `&str`.\n\nSlices gibt es nicht nur für Text. `&zahlen[1..3]` leiht die Elemente 1 und 2 eines Arrays aus, sein Typ ist `&[i32]`.\n\nMit `{:?}` gibt `println!` Werte in einer Form für Entwickler aus. Für einen Slice von Zahlen ist das die Liste in eckigen Klammern."
+    },
+    {
+      "id": "artefakt",
+      "type": "theory",
+      "title": "Das Programm, an dem diese Lektion arbeitet",
+      "body": "# Das Artefakt\n\nAlle Übungen dieser Lektion beziehen sich auf dieses Programm. Lies es einmal ganz.\n\n```rust\nfn anrede(name: &str) -> String {\n    let mut text = String::from(\"Hallo, \");\n    text.push_str(name);\n    text.push('!');\n    text\n}\n\nfn main() {\n    let voll = String::from(\"Ada Lovelace\");\n    let vorname = &voll[..3];\n    let nachname = &voll[4..];\n    println!(\"{vorname} | {nachname}\");\n\n    let satz = anrede(vorname);\n    println!(\"{satz}\");\n    println!(\"{}\", anrede(\"Welt\"));\n\n    let stadt = \"Köln\";\n    println!(\"{} Bytes, {} Zeichen\", stadt.len(), stadt.chars().count());\n\n    let zahlen = [10, 20, 30, 40];\n    let mitte = &zahlen[1..3];\n    println!(\"{mitte:?}\");\n}\n```\n\nSeine Ausgabe:\n\n```text\nAda | Lovelace\nHallo, Ada!\nHallo, Welt!\n5 Bytes, 4 Zeichen\n[20, 30]\n```\n\n`anrede` nimmt einen `&str` und gibt einen `String` zurück: sie liest den Namen nur, baut aber einen neuen Text, der jemandem gehören muss. Der Parametertyp `&str` passt auf beides, was `main` übergibt: auf den Slice `vorname` und auf das Literal `\"Welt\"`. Auch `anrede(&voll)` würde übersetzen, denn eine `&String` wird an dieser Stelle von selbst als `&str` gelesen."
+    },
+    {
+      "id": "vertiefung",
+      "type": "theory",
+      "title": "Bytes sind keine Zeichen",
+      "body": "# UTF-8\n\nText ist in Rust immer UTF-8. Die Buchstaben a bis z belegen je ein Byte, ein Umlaut zwei. `\"Köln\"` hat deshalb vier Zeichen, aber fünf Bytes, und `len()` zählt Bytes.\n\nDie Grenzen eines Slice zählen ebenfalls Bytes. Liegt eine Grenze mitten in einem Zeichen, gibt es keinen gültigen Text, den der Slice zeigen könnte:\n\n```rust\nfn main() {\n    let stadt = \"Köln\";\n    let anfang = &stadt[..2];\n    println!(\"{anfang}\");\n}\n```\n\nDieses Programm übersetzt, bricht aber beim Lauf ab: Byte 2 liegt mitten im `ö`. Aus demselben Grund gibt es keinen Zugriff auf ein einzelnes Zeichen mit `stadt[0]`; das lehnt schon der Compiler ab. Wer Zeichen braucht, geht mit `chars()` durch den Text.\n\n# Text zusammenbauen\n\nNeben `push_str` baut das Makro `format!` einen `String`. Es arbeitet wie `println!`, gibt den Text aber zurück, statt ihn auszugeben: `format!(\"Hallo, {name}!\")`."
+    },
+    {
+      "id": "ex-programm-lesen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Das Programm lesen",
+      "exercise": {
+        "id": "ex-programm-lesen",
+        "stable_id": "ex-myacsire03d3c",
+        "type": "ext:al-reading-comprehension",
+        "prompt": "Beantworte drei Fragen zu diesem Programm.",
+        "card_ids": [
+          "string-und-str"
+        ],
+        "ext_payload": {
+          "passage": "fn anrede(name: &str) -> String {\n    let mut text = String::from(\"Hallo, \");\n    text.push_str(name);\n    text.push('!');\n    text\n}\n\nfn main() {\n    let voll = String::from(\"Ada Lovelace\");\n    let vorname = &voll[..3];\n    let nachname = &voll[4..];\n    println!(\"{vorname} | {nachname}\");\n\n    let satz = anrede(vorname);\n    println!(\"{satz}\");\n    println!(\"{}\", anrede(\"Welt\"));\n\n    let stadt = \"Köln\";\n    println!(\"{} Bytes, {} Zeichen\", stadt.len(), stadt.chars().count());\n\n    let zahlen = [10, 20, 30, 40];\n    let mitte = &zahlen[1..3];\n    println!(\"{mitte:?}\");\n}",
+          "questions": [
+            {
+              "prompt": "Was enthält nachname?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "Lovelace",
+                  "correct": true
+                },
+                {
+                  "text": "Lovelace mit einem Leerzeichen davor"
+                },
+                {
+                  "text": "Ada"
+                },
+                {
+                  "text": "Love"
+                }
+              ]
+            },
+            {
+              "prompt": "Warum übersetzt der Aufruf anrede(\"Welt\")?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "Weil der Parameter den Typ &str hat und ein Literal schon ein &str ist",
+                  "correct": true
+                },
+                {
+                  "text": "Weil ein Literal beim Aufruf in einen String umgewandelt und verschoben wird"
+                },
+                {
+                  "text": "Weil anrede jeden Typ annimmt, der sich ausgeben lässt"
+                },
+                {
+                  "text": "Weil \"Welt\" und 'W' derselbe Typ sind"
+                }
+              ]
+            },
+            {
+              "prompt": "Was gibt die letzte Zeile des Programms aus?",
+              "type": "free_text",
+              "accept": [
+                "[20, 30]",
+                "[20,30]"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-anrede-bauen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Einen Text zusammenbauen",
+      "exercise": {
+        "id": "ex-anrede-bauen",
+        "stable_id": "ex-myacsire03e7r",
+        "type": "ext:al-parsons",
+        "prompt": "Bringe die Zeilen der Funktion in die richtige Reihenfolge und Einrückung. Für den Namen Ada soll sie Hallo, Ada! zurückgeben.",
+        "card_ids": [
+          "string-und-str"
+        ],
+        "ext_payload": {
+          "language": "rust",
+          "lines": [
+            {
+              "code": "fn anrede(name: &str) -> String {",
+              "indent": 0
+            },
+            {
+              "code": "let mut text = String::from(\"Hallo, \");",
+              "indent": 1
+            },
+            {
+              "code": "text.push_str(name);",
+              "indent": 1
+            },
+            {
+              "code": "text.push('!');",
+              "indent": 1
+            },
+            {
+              "code": "text",
+              "indent": 1
+            },
+            {
+              "code": "}",
+              "indent": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-neuer-text",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Wem der neue Text gehört",
+      "exercise": {
+        "id": "ex-neuer-text",
+        "stable_id": "ex-myacsire03fdn",
+        "type": "ext:al-error-correction",
+        "prompt": "Die Funktion baut einen neuen Text und gibt ihn zurück. Mit dem Rückgabetyp in dieser Zeile ginge das nicht. Markiere die falsche Marke und schreibe sie richtig.",
+        "card_ids": [
+          "string-und-str"
+        ],
+        "ext_payload": {
+          "tokens": [
+            "fn",
+            "anrede(name:",
+            "&str)",
+            "->",
+            "&str",
+            "{"
+          ],
+          "error_index": 4,
+          "accept": [
+            "String"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-len-bytes",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "Vier Zeichen, fünf Bytes",
+      "exercise": {
+        "id": "ex-len-bytes",
+        "stable_id": "ex-myacsire03gv2",
+        "type": "multiple_choice",
+        "prompt": "Warum liefert stadt.len() für \"Köln\" den Wert 5?",
+        "card_ids": [
+          "bytes-und-zeichen"
+        ],
+        "options": [
+          {
+            "text": "len() zählt Bytes, und das ö belegt in UTF-8 zwei Bytes",
+            "correct": true, "stable_id": "opt-myacsire03hx5"
+          },
+          {
+            "text": "len() zählt ein unsichtbares Zeichen am Textende mit", "stable_id": "opt-myacsire03itz"
+          },
+          {
+            "text": "Der Text wird intern ohne Umlaut gespeichert, mit einem Buchstaben mehr", "stable_id": "opt-myacsire03jmu"
+          },
+          {
+            "text": "len() beginnt bei 1 statt bei 0 zu zählen", "stable_id": "opt-myacsire03k86"
+          }
+        ],
+        "explanation": "K, l und n belegen je ein Byte, das ö zwei: zusammen fünf. Die Zahl der Zeichen liefert chars().count(), im Programm die 4."
+      }
+    },
+    {
+      "id": "ex-slice-grenze",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Ab dem Nachnamen",
+      "exercise": {
+        "id": "ex-slice-grenze",
+        "stable_id": "ex-myacsire03llz",
+        "type": "cloze",
+        "prompt": "Ergänze den Bereich, der alles ab dem fünften Byte ausleiht.",
+        "card_ids": [
+          "slice"
+        ],
+        "cloze_mode": "type",
+        "sentence": "let nachname = &voll[___];",
+        "blanks": [
+          {
+            "accept": [
+              "4.."
+            ], "stable_id": "blank-myacsire03m8u"
+          }
+        ],
+        "hint": "Die untere Grenze steht da, die obere fehlt."
+      }
+    },
+    {
+      "id": "ex-typen-zuordnen",
+      "type": "exercise",
+      "theory_ref": "intro",
+      "title": "Besitzen oder ausleihen",
+      "exercise": {
+        "id": "ex-typen-zuordnen",
+        "stable_id": "ex-myacsire03n1r",
+        "type": "matching",
+        "prompt": "Ordne jedem Ausdruck aus dem Programm seinen Typ zu.",
+        "card_ids": [
+          "string-und-str",
+          "slice"
+        ],
+        "pairs": [
+          {
+            "left": "String::from(\"Ada Lovelace\")",
+            "right": "String, besitzt den Text", "stable_id": "pair-myacsire03ol7"
+          },
+          {
+            "left": "\"Köln\"",
+            "right": "&str, ein Literal im Programm", "stable_id": "pair-myacsire03pz7"
+          },
+          {
+            "left": "&voll[..3]",
+            "right": "&str, ein Stück eines String", "stable_id": "pair-myacsire03qfn"
+          },
+          {
+            "left": "&zahlen[1..3]",
+            "right": "&[i32], ein Stück eines Arrays", "stable_id": "pair-myacsire03rvj"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ex-grenze-im-zeichen",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "Eine Grenze mitten im Zeichen",
+      "exercise": {
+        "id": "ex-grenze-im-zeichen",
+        "stable_id": "ex-myacsire03st6",
+        "type": "multiple_choice",
+        "prompt": "Was geschieht bei &stadt[..2], wenn stadt der Text \"Köln\" ist?",
+        "card_ids": [
+          "bytes-und-zeichen",
+          "slice"
+        ],
+        "options": [
+          {
+            "text": "Das Programm übersetzt, bricht aber beim Lauf ab, weil Byte 2 mitten im ö liegt",
+            "correct": true, "stable_id": "opt-myacsire03tsj"
+          },
+          {
+            "text": "Es entsteht der Text Kö", "stable_id": "opt-myacsire03u39"
+          },
+          {
+            "text": "Der Compiler lehnt die Zeile ab", "stable_id": "opt-myacsire03vrf"
+          },
+          {
+            "text": "Es entsteht der Text K, das angeschnittene Zeichen wird weggelassen", "stable_id": "opt-myacsire03wye"
+          }
+        ],
+        "explanation": "Die Grenzen eines Slice zählen Bytes. K belegt Byte 0, das ö die Bytes 1 und 2. Ein Slice, der vor Byte 2 endet, würde ein halbes Zeichen enthalten; Rust bricht an der Stelle lieber ab, als ungültigen Text zu liefern."
+      }
+    },
+    {
+      "id": "ex-string-oder-str",
+      "type": "exercise",
+      "theory_ref": "intro",
+      "title": "String oder &str",
+      "exercise": {
+        "id": "ex-string-oder-str",
+        "stable_id": "ex-myacsire03x6j",
+        "type": "ext:al-categorization",
+        "prompt": "Ordne jede Aussage dem Typ zu, auf den sie zutrifft.",
+        "ext_payload": {
+          "categories": [
+            {
+              "name": "String",
+              "items": [
+                "besitzt seinen Text",
+                "kann mit push_str wachsen",
+                "entsteht durch String::from oder format!"
+              ]
+            },
+            {
+              "name": "&str",
+              "items": [
+                "ist nur ausgeliehen",
+                "ist der Typ eines Literals wie \"Welt\"",
+                "ist der Typ eines Slice wie &voll[..3]"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

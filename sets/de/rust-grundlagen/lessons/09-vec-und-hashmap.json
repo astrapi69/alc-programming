@@ -1,0 +1,385 @@
+{
+  "id": "09-vec-und-hashmap",
+  "title": "Vec und HashMap",
+  "description": "Zwei Sammlungen, die zur Laufzeit wachsen: die Liste Vec und die Zuordnung HashMap. Dazu, was Ownership für sie bedeutet. Alle Übungen arbeiten an einem Programm, das Preise summiert und Waren zählt.",
+  "target_language": "de",
+  "source_language": "de",
+  "domain": "programming",
+  "estimated_minutes": 16,
+  "requires_extensions": [
+    "ext:al-reading-comprehension@1",
+    "ext:al-parsons@1",
+    "ext:al-error-correction@1",
+    "ext:al-categorization@1"
+  ],
+  "cards": [
+    {
+      "id": "vec",
+      "stable_id": "card-myacsirg05cup",
+      "front": "Vec<T>",
+      "back": "Eine Liste von Werten desselben Typs, die wachsen und schrumpfen kann. push hängt hinten an, pop nimmt den letzten Wert heraus, len liefert die Anzahl.",
+      "notes": "Vec::new() legt einen leeren Vec an, vec![3, 2, 3] einen mit Inhalt.",
+      "media_type": "text",
+      "difficulty": 2,
+      "tags": [
+        "rust",
+        "sammlungen"
+      ]
+    },
+    {
+      "id": "get-oder-index",
+      "stable_id": "card-myacsirg05d5a",
+      "front": "get oder eckige Klammern",
+      "back": "preise[5] bricht das Programm ab, wenn es den Platz nicht gibt. preise.get(5) liefert stattdessen ein Option: Some mit dem Wert oder None.",
+      "media_type": "text",
+      "difficulty": 3,
+      "tags": [
+        "rust",
+        "sammlungen",
+        "option"
+      ]
+    },
+    {
+      "id": "hashmap",
+      "stable_id": "card-myacsirg05e9k",
+      "front": "HashMap<K, V>",
+      "back": "Ordnet jedem Schlüssel einen Wert zu. insert trägt ein Paar ein, get sucht zu einem Schlüssel und liefert ein Option.",
+      "code_snippet": "use std::collections::HashMap;\n\nlet mut jahre = HashMap::new();\njahre.insert(\"Ada\", 36);\nprintln!(\"{:?}\", jahre.get(\"Ada\"));",
+      "code_language": "rust",
+      "expected_output": "Some(36)",
+      "notes": "HashMap steht nicht von selbst bereit: use std::collections::HashMap; holt sie herein.",
+      "media_type": "code",
+      "difficulty": 3,
+      "tags": [
+        "rust",
+        "sammlungen"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "type": "theory",
+      "title": "Sammlungen, die wachsen",
+      "body": "# Vec\n\nEin Array hat eine feste Länge. Ein `Vec<T>` ist eine Liste, die zur Laufzeit **wächst und schrumpft**. Alle Werte haben denselben Typ `T`.\n\n- `Vec::new()` legt einen leeren Vec an, das Makro `vec![3, 2, 3]` einen mit Inhalt.\n- `push` hängt einen Wert hinten an, `pop` nimmt den letzten heraus.\n- `len` liefert die Zahl der Einträge.\n- `preise[0]` liest den ersten Eintrag. `preise.get(0)` tut dasselbe, liefert aber ein `Option`.\n\n# HashMap\n\nEine `HashMap<K, V>` ordnet jedem **Schlüssel** vom Typ `K` einen **Wert** vom Typ `V` zu, etwa jedem Warennamen eine Menge. Gesucht wird über den Schlüssel, nicht über eine Position.\n\nAnders als `Vec` steht `HashMap` nicht von selbst bereit. Die Zeile `use std::collections::HashMap;` am Anfang der Datei holt sie herein."
+    },
+    {
+      "id": "artefakt",
+      "type": "theory",
+      "title": "Das Programm, an dem diese Lektion arbeitet",
+      "body": "# Das Artefakt\n\nAlle Übungen dieser Lektion beziehen sich auf dieses Programm. Lies es einmal ganz.\n\n```rust\nuse std::collections::HashMap;\n\nfn main() {\n    let mut preise: Vec<u32> = Vec::new();\n    preise.push(3);\n    preise.push(2);\n    preise.push(3);\n    println!(\"{} Preise, zuerst {}\", preise.len(), preise[0]);\n\n    let mut summe = 0;\n    for preis in &preise {\n        summe += preis;\n    }\n    println!(\"Summe: {summe}\");\n\n    let letzter = preise.pop();\n    println!(\"{letzter:?}, noch {}\", preise.len());\n    println!(\"Platz 5: {:?}\", preise.get(5));\n\n    let mut mengen: HashMap<&str, u32> = HashMap::new();\n    for ware in [\"Tee\", \"Brot\", \"Tee\"] {\n        *mengen.entry(ware).or_insert(0) += 1;\n    }\n    println!(\"Tee: {:?}\", mengen.get(\"Tee\"));\n    println!(\"Salz: {:?}\", mengen.get(\"Salz\"));\n}\n```\n\nSeine Ausgabe:\n\n```text\n3 Preise, zuerst 3\nSumme: 8\nSome(3), noch 2\nPlatz 5: None\nTee: Some(2)\nSalz: None\n```\n\n`pop` liefert ein `Option`, denn ein leerer Vec hat keinen letzten Wert. Dasselbe gilt für `get`: den Platz 5 gibt es nicht, also `None`.\n\nDie Zeile in der zweiten Schleife zählt, wie oft jede Ware vorkommt. `entry(ware)` sucht den Schlüssel. `or_insert(0)` trägt ihn mit dem Wert 0 ein, falls er fehlt, und liefert in beiden Fällen eine exklusive Referenz auf den Wert. Der Stern davor heißt: nicht die Referenz, sondern der Wert, auf den sie zeigt. Der wird um 1 erhöht."
+    },
+    {
+      "id": "vertiefung",
+      "type": "theory",
+      "title": "Sammlungen und Ownership",
+      "body": "# Die Schleife leiht oder verbraucht\n\nFür Sammlungen gelten dieselben Regeln wie für jeden anderen Wert. `for preis in &preise` leiht den Vec nur aus. Ohne das `&` übernimmt die Schleife den Besitz:\n\n```rust\nfn main() {\n    let preise = vec![3, 2, 3];\n    let mut summe = 0;\n    for preis in preise {\n        summe += preis;\n    }\n    println!(\"{summe} aus {} Preisen\", preise.len());\n}\n```\n\nDer Compiler lehnt die letzte Zeile ab: `preise` wurde in die Schleife verschoben und ist danach nicht mehr benutzbar.\n\n# Ein Platz, den es nicht gibt\n\n```rust\nfn main() {\n    let preise = vec![3, 2];\n    println!(\"{}\", preise[5]);\n}\n```\n\nDieses Programm wird übersetzt und bricht beim Lauf ab: `index out of bounds: the len is 2 but the index is 5`. Wer nicht sicher ist, ob es den Platz gibt, nimmt `get` und behandelt das `None`.\n\n# Anhängen, während jemand liest\n\n```rust\nfn main() {\n    let mut preise = vec![3, 2];\n    let erster = &preise[0];\n    preise.push(4);\n    println!(\"{erster}\");\n}\n```\n\nAuch das lehnt der Compiler ab. `erster` ist eine Referenz in den Vec hinein, und `push` braucht ihn exklusiv. Der Grund ist handfest: reicht der Platz nicht, zieht `push` alle Werte an eine neue Stelle im Speicher um, und `erster` zeigte danach ins Leere."
+    },
+    {
+      "id": "ex-programm-lesen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Das Programm lesen",
+      "exercise": {
+        "id": "ex-programm-lesen",
+        "stable_id": "ex-myacsirg05fzr",
+        "type": "ext:al-reading-comprehension",
+        "prompt": "Beantworte drei Fragen zu diesem Programm.",
+        "card_ids": [
+          "get-oder-index"
+        ],
+        "ext_payload": {
+          "passage": "use std::collections::HashMap;\n\nfn main() {\n    let mut preise: Vec<u32> = Vec::new();\n    preise.push(3);\n    preise.push(2);\n    preise.push(3);\n    println!(\"{} Preise, zuerst {}\", preise.len(), preise[0]);\n\n    let mut summe = 0;\n    for preis in &preise {\n        summe += preis;\n    }\n    println!(\"Summe: {summe}\");\n\n    let letzter = preise.pop();\n    println!(\"{letzter:?}, noch {}\", preise.len());\n    println!(\"Platz 5: {:?}\", preise.get(5));\n\n    let mut mengen: HashMap<&str, u32> = HashMap::new();\n    for ware in [\"Tee\", \"Brot\", \"Tee\"] {\n        *mengen.entry(ware).or_insert(0) += 1;\n    }\n    println!(\"Tee: {:?}\", mengen.get(\"Tee\"));\n    println!(\"Salz: {:?}\", mengen.get(\"Salz\"));\n}",
+          "questions": [
+            {
+              "prompt": "Wie viele Einträge hat preise, wenn die Zeile mit Platz 5 läuft?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "Zwei, denn pop hat davor den letzten herausgenommen",
+                  "correct": true
+                },
+                {
+                  "text": "Drei, pop liest den letzten Eintrag nur"
+                },
+                {
+                  "text": "Fünf, get(5) legt fehlende Plätze an"
+                },
+                {
+                  "text": "Keinen, die for-Schleife hat den Vec verbraucht"
+                }
+              ]
+            },
+            {
+              "prompt": "Warum zeigt die Ausgabe Some(3) und nicht einfach 3?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "text": "Weil pop ein Option liefert: ein leerer Vec hätte keinen letzten Wert",
+                  "correct": true
+                },
+                {
+                  "text": "Weil {:?} jede Zahl in Some einpackt"
+                },
+                {
+                  "text": "Weil der Vec seine Werte als Option speichert"
+                },
+                {
+                  "text": "Weil letzter ohne mut angelegt ist"
+                }
+              ]
+            },
+            {
+              "prompt": "Was gibt die letzte Zeile des Programms aus?",
+              "type": "free_text",
+              "accept": [
+                "Salz: None",
+                "None"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-mengen-bauen",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Waren zählen",
+      "exercise": {
+        "id": "ex-mengen-bauen",
+        "stable_id": "ex-myacsirg05g6j",
+        "type": "ext:al-parsons",
+        "prompt": "Bringe die Zeilen in die richtige Reihenfolge und Einrückung. Das Programm zählt, wie oft jede Ware vorkommt, und gibt danach die Menge für Tee aus.",
+        "card_ids": [
+          "hashmap"
+        ],
+        "ext_payload": {
+          "language": "rust",
+          "lines": [
+            {
+              "code": "use std::collections::HashMap;",
+              "indent": 0
+            },
+            {
+              "code": "fn main() {",
+              "indent": 0
+            },
+            {
+              "code": "let mut mengen: HashMap<&str, u32> = HashMap::new();",
+              "indent": 1
+            },
+            {
+              "code": "for ware in [\"Tee\", \"Brot\", \"Tee\"] {",
+              "indent": 1
+            },
+            {
+              "code": "*mengen.entry(ware).or_insert(0) += 1;",
+              "indent": 2
+            },
+            {
+              "code": "}",
+              "indent": 1
+            },
+            {
+              "code": "println!(\"Tee: {:?}\", mengen.get(\"Tee\"));",
+              "indent": 1
+            },
+            {
+              "code": "}",
+              "indent": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-schleife-leiht",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "Die Schleife soll nur leihen",
+      "exercise": {
+        "id": "ex-schleife-leiht",
+        "stable_id": "ex-myacsirg05hnq",
+        "type": "ext:al-error-correction",
+        "prompt": "Nach dieser Schleife soll preise weiter benutzbar sein. Markiere die Marke, die das verhindert, und schreibe sie richtig.",
+        "card_ids": [
+          "vec"
+        ],
+        "ext_payload": {
+          "tokens": [
+            "for",
+            "preis",
+            "in",
+            "preise",
+            "{"
+          ],
+          "error_index": 3,
+          "accept": [
+            "&preise"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-index-zu-gross",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "Ein Platz zu weit",
+      "exercise": {
+        "id": "ex-index-zu-gross",
+        "stable_id": "ex-myacsirg05i3j",
+        "type": "multiple_choice",
+        "prompt": "Ein Vec hat zwei Einträge. Was geschieht bei println!(\"{}\", preise[5]);?",
+        "card_ids": [
+          "get-oder-index"
+        ],
+        "options": [
+          {
+            "text": "Das Programm wird übersetzt und bricht beim Lauf mit index out of bounds ab",
+            "correct": true, "stable_id": "opt-myacsirg05jig"
+          },
+          {
+            "text": "Der Compiler lehnt die Zeile ab, weil er die Länge des Vec kennt", "stable_id": "opt-myacsirg05k8a"
+          },
+          {
+            "text": "Die Zeile gibt None aus", "stable_id": "opt-myacsirg05ldb"
+          },
+          {
+            "text": "Die Zeile gibt 0 aus, den Standardwert für Zahlen", "stable_id": "opt-myacsirg05m0h"
+          }
+        ],
+        "explanation": "Wie lang ein Vec ist, steht erst zur Laufzeit fest, deshalb kann der Compiler den Zugriff nicht prüfen. Die eckigen Klammern brechen bei einem fehlenden Platz ab. None liefert nur get."
+      }
+    },
+    {
+      "id": "ex-eintrag-oder-null",
+      "type": "exercise",
+      "theory_ref": "artefakt",
+      "title": "Eintragen, falls der Schlüssel fehlt",
+      "exercise": {
+        "id": "ex-eintrag-oder-null",
+        "stable_id": "ex-myacsirg05nfi",
+        "type": "cloze",
+        "prompt": "Ergänze die Methode, die den Schlüssel mit dem Wert 0 einträgt, wenn es ihn noch nicht gibt.",
+        "card_ids": [
+          "hashmap"
+        ],
+        "cloze_mode": "type",
+        "sentence": "*mengen.entry(ware).___(0) += 1;",
+        "blanks": [
+          {
+            "accept": [
+              "or_insert"
+            ], "stable_id": "blank-myacsirg05oyl"
+          }
+        ],
+        "hint": "Der Name sagt auf Englisch: oder einfügen."
+      }
+    },
+    {
+      "id": "ex-methoden-zuordnen",
+      "type": "exercise",
+      "theory_ref": "intro",
+      "title": "Was die Methoden tun",
+      "exercise": {
+        "id": "ex-methoden-zuordnen",
+        "stable_id": "ex-myacsirg05pd9",
+        "type": "matching",
+        "prompt": "Ordne jedem Aufruf aus dem Programm zu, was er tut.",
+        "card_ids": [
+          "vec"
+        ],
+        "pairs": [
+          {
+            "left": "preise.push(3)",
+            "right": "hängt einen Wert hinten an", "stable_id": "pair-myacsirg05qj9"
+          },
+          {
+            "left": "preise.pop()",
+            "right": "nimmt den letzten Wert heraus und liefert ihn als Option", "stable_id": "pair-myacsirg05rg3"
+          },
+          {
+            "left": "preise.len()",
+            "right": "liefert die Zahl der Einträge", "stable_id": "pair-myacsirg05stm"
+          },
+          {
+            "left": "preise.get(5)",
+            "right": "liest einen Platz und liefert None, wenn es ihn nicht gibt", "stable_id": "pair-myacsirg05twg"
+          },
+          {
+            "left": "mengen.get(\"Tee\")",
+            "right": "sucht den Wert zu einem Schlüssel", "stable_id": "pair-myacsirg05uj6"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ex-vec-oder-hashmap",
+      "type": "exercise",
+      "theory_ref": "intro",
+      "title": "Vec oder HashMap",
+      "exercise": {
+        "id": "ex-vec-oder-hashmap",
+        "stable_id": "ex-myacsirg05vji",
+        "type": "ext:al-categorization",
+        "prompt": "Welche Sammlung passt zu welcher Aufgabe? Ordne zu.",
+        "card_ids": [
+          "hashmap"
+        ],
+        "ext_payload": {
+          "categories": [
+            {
+              "name": "Vec",
+              "items": [
+                "Die Messwerte eines Tages in der Reihenfolge ihres Eingangs",
+                "Die Zeilen einer Datei von oben nach unten",
+                "Die Züge einer Schachpartie, einer nach dem anderen"
+              ]
+            },
+            {
+              "name": "HashMap",
+              "items": [
+                "Der Lagerbestand zu jedem Artikelnamen",
+                "Die Telefonnummer zu jedem Namen",
+                "Wie oft jedes Wort in einem Text vorkommt"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-push-bei-referenz",
+      "type": "exercise",
+      "theory_ref": "vertiefung",
+      "title": "Anhängen, während jemand liest",
+      "exercise": {
+        "id": "ex-push-bei-referenz",
+        "stable_id": "ex-myacsirg05wse",
+        "type": "multiple_choice",
+        "prompt": "let erster = &preise[0]; steht vor preise.push(4);, und danach wird erster ausgegeben. Warum lehnt der Compiler das ab?",
+        "card_ids": [
+          "vec",
+          "get-oder-index"
+        ],
+        "options": [
+          {
+            "text": "push braucht den Vec exklusiv, solange erster ihn noch geteilt ausleiht",
+            "correct": true, "stable_id": "opt-myacsirg05x5n"
+          },
+          {
+            "text": "Ein Vec, auf den eine Referenz zeigt, ist für immer unveränderlich", "stable_id": "opt-myacsirg05yuj"
+          },
+          {
+            "text": "push darf nur unmittelbar nach Vec::new() aufgerufen werden", "stable_id": "opt-myacsirg05zz6"
+          },
+          {
+            "text": "erster müsste mit let mut angelegt sein", "stable_id": "opt-myacsirg06003"
+          }
+        ],
+        "explanation": "Es gilt die Regel aus der Lektion über Referenzen: geteilt lesen oder exklusiv ändern, nicht beides zugleich. push könnte die Werte an eine neue Stelle umziehen, und erster zeigte dann ins Leere. Stünde die Ausgabe von erster vor dem push, wäre das Programm in Ordnung."
+      }
+    }
+  ]
+}
