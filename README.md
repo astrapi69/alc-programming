@@ -97,7 +97,9 @@ mit einer Abschlussprüfung in Lektion 08.
 Rust für Leute, die schon in einer anderen Sprache programmieren: von
 `cargo` und Variablen über Ownership und Borrowing bis zu Enums,
 Sammlungen und Fehlerbehandlung. Jede Lektion arbeitet an einem Programm,
-und Lektion 10 endet mit einer Abschlussprüfung.
+und Lektion 10 endet mit einer Abschlussprüfung. Lektion 1 führt durch die
+Installation mit rustup und das erste cargo-Projekt; jede Lektion sagt,
+wie ihr Programm als eigenes Projekt läuft.
 
 | # | Lesson | Titel |
 |---|--------|-------|
