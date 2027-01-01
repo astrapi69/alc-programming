@@ -1,0 +1,657 @@
+[
+ {
+  "file": "programs/01-erste-schritte/hallo-welt.rs",
+  "stdout": "Hello, world!",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/01-erste-schritte/artefakt.rs",
+  "stdout": "Spiel: Kniffel\nStart: 10\nNach dem Wurf: 15\nVerdoppelt: 30\nAls Text: viele",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/01-erste-schritte/kurz.rs",
+  "stdout": "Start: 10\nNach dem Wurf: 15",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/01-erste-schritte/ohne-mut.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0384"
+  ],
+  "messages": [
+   "cannot assign twice to immutable variable `punkte`"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/01-erste-schritte/typwechsel.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0308"
+  ],
+  "messages": [
+   "mismatched types"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/01-erste-schritte/runde-klammern.rs",
+  "stdout": "Start: (punkte)",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/01-erste-schritte/card-println-makro.rs",
+  "stdout": "Hallo, Fuchs!",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/02-datentypen-und-funktionen/artefakt.rs",
+  "stdout": "3 x Tee: 7.5 Euro\nWoche 1: 4, erfasst: 3\nTeuer: true, Marke: T",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/02-datentypen-und-funktionen/kurz.rs",
+  "stdout": "7.5 Euro",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/02-datentypen-und-funktionen/mit-semikolon.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0308"
+  ],
+  "messages": [
+   "mismatched types"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/02-datentypen-und-funktionen/ohne-as.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0277"
+  ],
+  "messages": [
+   "cannot multiply `u32` by `f64`"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/02-datentypen-und-funktionen/index-fest.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [],
+  "messages": [
+   "index out of bounds: the length is 3 but the index is 3"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/02-datentypen-und-funktionen/index-berechnet.rs",
+  "stdout": null,
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": "index out of bounds: the len is 3 but the index is 3"
+ },
+ {
+  "file": "programs/02-datentypen-und-funktionen/tupel-zugriff.rs",
+  "stdout": "Tee 2.5",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/03-kontrollfluss/artefakt.rs",
+  "stdout": "Über 20 nach 4 Runden, Summe 30\nStufe: hoch\nRunde 1: 3\nRunde 2: 6\nRunde 3: 9\nRest: 0",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/03-kontrollfluss/kurz.rs",
+  "stdout": "4",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/03-kontrollfluss/ohne-else.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0317"
+  ],
+  "messages": [
+   "`if` may be missing an `else` clause"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/03-kontrollfluss/zahl-als-bedingung.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0308"
+  ],
+  "messages": [
+   "expected `bool`, found integer"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/03-kontrollfluss/zweige-verschieden.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0308"
+  ],
+  "messages": [
+   "`if` and `else` have incompatible types"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/03-kontrollfluss/bereich-einschliesslich.rs",
+  "stdout": "Über 20 nach 4 Runden, Summe 30\nStufe: hoch\nRunde 1: 3\nRunde 2: 6\nRunde 3: 9\nRunde 4: 12\nRest: 0",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/03-kontrollfluss/card-bereich.rs",
+  "stdout": "1\n2\n3",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/04-ownership/artefakt.rs",
+  "stdout": "Bericht und Bericht\n12 und 12\nGedruckt: Bericht\nIm Block: Entwurf\nBlock verlassen",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/04-ownership/kurz.rs",
+  "stdout": "Bericht und Bericht",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/04-ownership/nach-move.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0382"
+  ],
+  "messages": [
+   "error[E0382]: borrow of moved value: `titel`",
+   "value moved here",
+   "value borrowed here after move"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/04-ownership/nach-aufruf.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0382"
+  ],
+  "messages": [
+   "borrow of moved value: `kopie`"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/04-ownership/nach-block.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0425"
+  ],
+  "messages": [
+   "cannot find value `notiz` in this scope"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/04-ownership/card-clone.rs",
+  "stdout": "Tee Tee",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/05-referenzen-und-borrowing/artefakt.rs",
+  "stdout": "Hallo, Welt: 5 -> 11\nHallo, Welt / Hallo, Welt\nHallo, Welt!",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/05-referenzen-und-borrowing/kurz.rs",
+  "stdout": "Hallo, Welt",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/05-referenzen-und-borrowing/geteilt-und-exklusiv.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0502"
+  ],
+  "messages": [
+   "error[E0502]: cannot borrow `zeile` as mutable because it is also borrowed as immutable",
+   "immutable borrow occurs here",
+   "mutable borrow occurs here",
+   "immutable borrow later used here"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/05-referenzen-und-borrowing/zweimal-exklusiv.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0499"
+  ],
+  "messages": [
+   "cannot borrow `zeile` as mutable more than once at a time"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/05-referenzen-und-borrowing/schreiben-durch-geteilte.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0596"
+  ],
+  "messages": [
+   "cannot borrow `*text` as mutable, as it is behind a `&` reference"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/05-referenzen-und-borrowing/zu-kurz-gelebt.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0597"
+  ],
+  "messages": [
+   "`text` does not live long enough"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/05-referenzen-und-borrowing/ausgabe-nach-push.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0502"
+  ],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/05-referenzen-und-borrowing/ohne-und-zeichen.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0308"
+  ],
+  "messages": [
+   "mismatched types"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/06-strings-und-slices/artefakt.rs",
+  "stdout": "Ada | Lovelace\nHallo, Ada!\nHallo, Welt!\n5 Bytes, 4 Zeichen\n[20, 30]",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/06-strings-und-slices/mitten-im-zeichen.rs",
+  "stdout": null,
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": "is not a char boundary"
+ },
+ {
+  "file": "programs/06-strings-und-slices/einzelnes-zeichen.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0277"
+  ],
+  "messages": [
+   "cannot be indexed by `{integer}`"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/06-strings-und-slices/string-referenz-als-str.rs",
+  "stdout": "Ada | Lovelace\nHallo, Ada!\nHallo, Ada Lovelace!\n5 Bytes, 4 Zeichen\n[20, 30]",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/06-strings-und-slices/format-makro.rs",
+  "stdout": "Hallo, Ada!",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/06-strings-und-slices/slice-grenzen.rs",
+  "stdout": "[Ada] [ ] [Love]",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/06-strings-und-slices/card-bytes-und-zeichen.rs",
+  "stdout": "4 3",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/07-structs-und-methoden/artefakt.rs",
+  "stdout": "Leer: true\nAda: 300\nKonto { inhaber: \"Ada\", stand: 300 }",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/07-structs-und-methoden/kurz.rs",
+  "stdout": "Leer: true\nAda: 250",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/07-structs-und-methoden/ohne-mut.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0596"
+  ],
+  "messages": [
+   "cannot borrow `konto` as mutable, as it is not declared as mutable"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/07-structs-und-methoden/feld-fehlt.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0063"
+  ],
+  "messages": [
+   "missing field `stand` in initializer of `Konto`"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/07-structs-und-methoden/ohne-display.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0277"
+  ],
+  "messages": [
+   "`Konto` doesn't implement `std::fmt::Display`"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/07-structs-und-methoden/ohne-display-kurz.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0277"
+  ],
+  "messages": [
+   "`Konto` doesn't implement `std::fmt::Display`"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/07-structs-und-methoden/feld-in-klammern.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [],
+  "messages": [
+   "field access isn't supported"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/07-structs-und-methoden/ohne-derive.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0277"
+  ],
+  "messages": [
+   "`Konto` doesn't implement `Debug`"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/07-structs-und-methoden/self-verbraucht.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0382"
+  ],
+  "messages": [
+   "borrow of moved value: `konto`"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/08-enums-und-match/artefakt.rs",
+  "stdout": "Abholung: 0\nPaket: 6\nExpress: 16\nRabatt: 3\nOhne Code: 0",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/08-enums-und-match/zweig-fehlt.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0004"
+  ],
+  "messages": [
+   "non-exhaustive patterns: `Versand::Express { .. }` not covered"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/08-enums-und-match/zweig-mit-unterstrich.rs",
+  "stdout": "Abholung: 0\nPaket: 6\nExpress: 99\nRabatt: 3\nOhne Code: 0",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/08-enums-und-match/mit-option-rechnen.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0277"
+  ],
+  "messages": [
+   "cannot subtract `Option<u32>` from `{integer}`"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/08-enums-und-match/if-let-ohne-treffer.rs",
+  "stdout": "Abholung: 0\nPaket: 6\nExpress: 16\nOhne Code: 0",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/08-enums-und-match/card-option.rs",
+  "stdout": "7",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/09-vec-und-hashmap/artefakt.rs",
+  "stdout": "3 Preise, zuerst 3\nSumme: 8\nSome(3), noch 2\nPlatz 5: None\nTee: Some(2)\nSalz: None",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/09-vec-und-hashmap/waren-mengen.rs",
+  "stdout": "Tee: Some(2)",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/09-vec-und-hashmap/index-zu-gross.rs",
+  "stdout": null,
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": "index out of bounds: the len is 2 but the index is 5"
+ },
+ {
+  "file": "programs/09-vec-und-hashmap/vec-verbraucht.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0382"
+  ],
+  "messages": [
+   "borrow of moved value: `preise`"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/09-vec-und-hashmap/push-bei-referenz.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0502"
+  ],
+  "messages": [
+   "cannot borrow `preise` as mutable because it is also borrowed as immutable"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/09-vec-und-hashmap/card-hashmap.rs",
+  "stdout": "Some(36)",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": null
+ },
+ {
+  "file": "programs/10-fehlerbehandlung/artefakt.rs",
+  "stdout": "Doppelt: 42\nFehler: invalid digit found in string\nErsatzwert: 0\nAnteil: 21",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": "Niemand da zum Teilen"
+ },
+ {
+  "file": "programs/10-fehlerbehandlung/ohne-trim.rs",
+  "stdout": "Fehler: invalid digit found in string\nFehler: invalid digit found in string\nErsatzwert: 0\nAnteil: 21",
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": "Niemand da zum Teilen"
+ },
+ {
+  "file": "programs/10-fehlerbehandlung/fragezeichen-ohne-result.rs",
+  "stdout": null,
+  "fails": true,
+  "codes": [
+   "E0277"
+  ],
+  "messages": [
+   "the `?` operator can only be used in a function that returns `Result` or `Option`"
+  ],
+  "panic": null
+ },
+ {
+  "file": "programs/10-fehlerbehandlung/unwrap-auf-err.rs",
+  "stdout": null,
+  "fails": false,
+  "codes": [],
+  "messages": [],
+  "panic": "called `Result::unwrap()` on an `Err` value: ParseIntError { kind: InvalidDigit }"
+ }
+]

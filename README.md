@@ -101,6 +101,11 @@ und Lektion 10 endet mit einer Abschlussprüfung. Lektion 1 führt durch die
 Installation mit rustup und das erste cargo-Projekt; jede Lektion sagt,
 wie ihr Programm als eigenes Projekt läuft.
 
+Die Programme des Sets liegen als Dateien unter `checks/rust-grundlagen/`.
+Der Workflow `Rust programs` übersetzt und startet sie mit der Rust-Version,
+die Lektion 1 nennt; er läuft nur von Hand (siehe das
+[README dort](checks/rust-grundlagen/README.md)).
+
 | # | Lesson | Titel |
 |---|--------|-------|
 | 01 | `01-erste-schritte.json` | Erste Schritte: cargo, let und mut |
@@ -124,6 +129,8 @@ wie ihr Programm als eigenes Projekt läuft.
   schema mirror; [`engine-version.txt`](schema/engine-version.txt) holds the
   pinned engine version and is the source of truth. This is what the content
   is validated against, independent of the app.
+- `checks/rust-grundlagen/`: the programs of the Rust set as files, and the
+  checks that compile and run them ([README](checks/rust-grundlagen/README.md)).
 - `templates/`: starting-point lessons per domain (language / programming / knowledge).
 - `scripts/validate_content.py`: the local validator.
 - `scripts/generate_exercises.py`: an optional BYOK AI exercise generator.

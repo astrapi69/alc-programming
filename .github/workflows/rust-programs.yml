@@ -1,0 +1,73 @@
+# The Rust programs of the set rust-grundlagen, compiled and run.
+#
+# The lessons show programs, say what they print and what the compiler
+# answers to a wrong line, and ask the learner to build one cargo project per
+# lesson. checks/rust-grundlagen/ holds those programs as files and what each
+# must do. This workflow proves both halves: that the files are the programs
+# the lessons show (check_lessons.py), and that they do what is recorded, with
+# the Rust version the lessons quote (run_projects.py, run_programs.py).
+#
+# By hand only: it installs a toolchain and compiles 67 programs, and nothing
+# outside sets/de/rust-grundlagen/ and checks/rust-grundlagen/ can change its
+# answer. Run it on the branch of a pull request that touches one of the two:
+#
+#     gh workflow run rust-programs.yml --ref <branch>
+#
+# This file is the repository's own (.github/ownership.json: "repo"); the
+# other workflows are copies from the template and the hub.
+name: Rust programs
+
+on:
+  workflow_dispatch:
+    inputs:
+      transcript:
+        description: "Also print what the compiler and every program wrote, to read a lesson's wording against"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  rust-programs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Self-test (the check must find planted faults before it may pass)
+        shell: bash
+        run: python3 checks/rust-grundlagen/check_lessons.py --self-test
+      - name: The program files are the programs the lessons show
+        shell: bash
+        run: python3 checks/rust-grundlagen/check_lessons.py
+      - name: Install the Rust version the lessons quote
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(python3 checks/rust-grundlagen/check_lessons.py --rust-version)"
+          rustup toolchain install "$version" --profile minimal
+          rustup default "$version"
+          rustc --version
+          cargo --version
+      - name: Build the project of every lesson as the lesson says
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 checks/rust-grundlagen/run_projects.py
+      - name: Compile and run the programs of the lessons
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          TRANSCRIPT: ${{ inputs.transcript }}
+        run: |
+          set -euo pipefail
+          if [ "$TRANSCRIPT" = "true" ]; then
+            python3 checks/rust-grundlagen/run_programs.py --transcript
+          else
+            python3 checks/rust-grundlagen/run_programs.py
+          fi
